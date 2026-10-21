@@ -50,7 +50,12 @@ export class WaitInit {
   exec(name: string) {
     if (this.ready) return;
     this.mapNames.set(name, true);
-    const ready = this.mapNames.entries().every(([_, bool]) => bool);
+
+    let ready = true;
+    for (const [_, bool] of this.mapNames.entries()) {
+      ready = bool;
+    }
+
     if (ready) {
       this.event.emit('ready', true);
       this.ready = true;
