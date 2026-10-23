@@ -21,7 +21,7 @@ class SseServiceClass implements ServiceClass {
       service = args[0] as Function;
     }
 
-    return trycatchAndMiddlewaresHandle(this.method, service.name, async (request, ctx) => {
+    return trycatchAndMiddlewaresHandle(this.method, async (request, ctx) => {
       const param = zodSchema ? await parseZodSchema(request, zodSchema) : undefined;
       const stream = new ReadableStream({
         async start(controller) {

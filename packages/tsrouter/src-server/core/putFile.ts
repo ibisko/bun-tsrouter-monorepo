@@ -9,7 +9,7 @@ class PutFileServiceClass implements ServiceClass {
   method: RestApiMethod = 'put';
 
   set(service: PutFileService) {
-    return trycatchAndMiddlewaresHandle(this.method, service.name, async (request, ctx) => {
+    return trycatchAndMiddlewaresHandle(this.method, async (request, ctx) => {
       if (!request.body) throw new ServiceError({ message: 'no body' });
       // 注意，强制告诉 Client 断开连接，避免复用以产生脏连接
       ctx.resHeaders.set('Connection', 'close');

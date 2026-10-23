@@ -8,7 +8,7 @@ class PostFormDataServiceClass implements ServiceClass {
   method: RestApiMethod = 'post';
 
   set(service: PostFormDataService) {
-    return trycatchAndMiddlewaresHandle(this.method, service.name, async (request, ctx) => {
+    return trycatchAndMiddlewaresHandle(this.method, async (request, ctx) => {
       const formData = await request.formData();
       const response = await service(formData, ctx);
       return new Response(responseToString(response), { headers: ctx.resHeaders });

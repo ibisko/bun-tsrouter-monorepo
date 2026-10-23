@@ -1,4 +1,4 @@
-import { createRouter, Logger, procedure, ReplaceSpecificLeaf } from '@packages/tsrouter/server';
+import { createRouter, createLogger, procedure, ReplaceSpecificLeaf } from '@packages/tsrouter/server';
 import { authRouter } from '@/services/auth';
 import { getUserInfo } from '@/services/users';
 import { tsRouter } from '@/services/tsRouterTest';
@@ -7,11 +7,7 @@ import { uploadFile1 } from '@/services/tsRouterTest/upload';
 import { trigger } from '@/middlewares/limitRate';
 import { corsMiddleware, optionsService } from '@/middlewares/cors';
 
-export const logger = new Logger({
-  stdout(data) {
-    // console.log(data);
-  },
-});
+export const logger = createLogger();
 
 // 权限路由
 const mainAuthRouterTree = {

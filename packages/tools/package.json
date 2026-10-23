@@ -7,8 +7,7 @@
         "./build": "./watchman/main.ts"
     },
     "dependencies": {
-        "@packages/utils": "workspace:*",
-        "p-limit": "^7.3.1"
+        "@packages/utils": "workspace:*"
     },
     "devDependencies": {}
 }

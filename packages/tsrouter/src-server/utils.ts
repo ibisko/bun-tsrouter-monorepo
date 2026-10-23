@@ -1,7 +1,6 @@
 import z from 'zod';
 import type { BunServeHandler, Context, Middleware, RouterSetup } from './type';
 import { MiddlewareError, ServiceError, ValidationError } from './error';
-import { Logger } from './logger';
 
 export const parseZodSchema = async (request: Bun.BunRequest, zodSchema: z.ZodObject) => {
   let param;
@@ -19,23 +18,20 @@ export const parseZodSchema = async (request: Bun.BunRequest, zodSchema: z.ZodOb
   return resparse.data as z.output<typeof zodSchema>;
 };
 
-export const trycatchAndMiddlewaresHandle = (method: string, serviceFuncName: string, callback: Middleware): RouterSetup => {
+let reqId = 0;
+export const trycatchAndMiddlewaresHandle = (method: string, callback: Middleware): RouterSetup => {
   return (routePath, logger, middlewares, optionsService) => {
-    logger = logger.child({ func: serviceFuncName });
-
     const methodService: BunServeHandler = async (request: Bun.BunRequest, server: Bun.Server<undefined>) => {
-      const reqId = `req-${Logger.reqId}`;
-
-      Logger.reqId++;
-      logger = logger.child({
-        reqId,
+      reqId++;
+      const reqLogger = logger.child({
+        reqId: `req-${reqId}`,
         req: {
           method: request.method.toUpperCase(),
           url: request.url,
           ip: server.requestIP(request),
         },
       });
-      logger.info();
+      reqLogger.info();
 
       const resHeaders = new Headers();
       resHeaders.set('Content-Type', 'application/json');
@@ -51,7 +47,7 @@ export const trycatchAndMiddlewaresHandle = (method: string, serviceFuncName: st
         headers: request.headers,
         resHeaders,
         body: request.body,
-        logger,
+        logger: reqLogger,
       };
 
       try {
@@ -113,21 +109,6 @@ export const trycatchAndMiddlewaresHandle = (method: string, serviceFuncName: st
     return route;
   };
 };
-
-export function parseToFastJsonStringify(obj: Record<string, any>) {
-  const res: Record<string, any> = {};
-  for (const key in obj) {
-    if (typeof obj[key] === 'string') {
-      res[key] = { type: obj[key] };
-    } else if (typeof obj[key] === 'object') {
-      res[key] = {
-        type: 'object',
-        properties: parseToFastJsonStringify(obj[key]),
-      };
-    }
-  }
-  return res;
-}
 
 export const responseToString = (response: any) => {
   if (typeof response === 'string') {

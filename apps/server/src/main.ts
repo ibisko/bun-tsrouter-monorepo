@@ -27,6 +27,11 @@ async function createServer() {
   });
   console.log('server:', server.url.href);
 
+  // 消息控制优雅关闭
+  process.on('SIGTERM', async () => {
+    await server.stop();
+  });
+
   // todo 反向代理，需要从 X-Forwarded-For 头部获取真实 IP
 }
 

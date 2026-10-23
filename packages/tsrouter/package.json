@@ -21,7 +21,6 @@
   "license": "ISC",
   "devDependencies": {},
   "dependencies": {
-    "@packages/utils": "workspace:*",
-    "fast-json-stringify": "^6.3.0"
+    "@packages/utils": "workspace:*"
   }
 }
