@@ -1,0 +1,17 @@
+# /etc/systemd/system/iconify-server.service
+
+[Unit]
+Description=iconify-server daemon
+After=network.target
+Wants=network.target
+
+[Service]
+Type=simple
+WorkingDirectory=/.../bun-tsrouter-monorepo/apps/iconify-server
+# 注意 bun 的路径
+ExecStart=bun run ./src/main.ts
+Restart=on-failure
+RestartSec=5s
+
+[Install]
+WantedBy=default.target
