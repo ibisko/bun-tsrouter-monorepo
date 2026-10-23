@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useRaf, useResizeObserver } from '@/main';
-import { pxToNum, type WaterfallGalleryPosition } from './utils';
+import { getGridColumnCount, pxToNum, type WaterfallGalleryPosition } from './utils';
 import { createPositionStore, type PositionStore } from './positionStore';
 
 type Content<T> = {
@@ -60,8 +60,7 @@ export const useWaterfallLayout = <T>(data: T[] | readonly T[], keyField: string
     const colGap = pxToNum(wrapperStyle.columnGap, 0);
 
     const wrapperWidth = wrapperDomRef.current.clientWidth - (paddingLeft + paddingRight);
-    const matchRepeat = /^repeat\((\d+),/.exec(wrapperStyle.gridTemplateColumns);
-    const count = matchRepeat ? +matchRepeat[1] : 1;
+    const count = getGridColumnCount(wrapperStyle.gridTemplateColumns);
     const boxWidth = ~~(((wrapperWidth - (count - 1) * colGap) / count) * 1e3) / 1e3;
 
     // 整数 key 的对象天然按索引升序迭代,不用再排序
