@@ -1,37 +1,41 @@
-import { GPT, MessageType, SseCallback } from '@/types';
+import { GPT } from '@/types';
+import { mergeWith, omit } from 'lodash-es';
 
-export const gptParseStreamJson = async (streamJson: GPT.StreamResponse[], cb: SseCallback) => {
-  let usage: GPT.Usage | undefined = undefined;
-  let thinking = '';
-  let content = '';
+export const createGptStreamParser = () => {
+  const contents: {
+    id: string;
+    object: string;
+    role: string;
+    thinking?: string;
+    content?: string;
+    tools?: GPT.ToolCall[];
+    delta: any;
+  } = {
+    id: '',
+    object: '',
+    role: '',
+    delta: {},
+  };
 
-  for (const item of streamJson) {
-    for (const chiocs of item.choices) {
-      if (chiocs.delta.reasoning_content) {
-        thinking += chiocs.delta.reasoning_content;
+  const feed = (chunk: string) => {
+    const chunkJson = JSON.parse(chunk) as GPT.StreamResponse;
+    contents.object = chunkJson.object;
+    contents.id = chunkJson.id;
+    for (const item of chunkJson.choices) {
+      if (item.delta.tool_calls) {
+        (contents.tools || (contents.tools = [])).push(...item.delta.tool_calls);
       }
-      if (chiocs.delta.content) {
-        content += chiocs.delta.content;
-      }
-      if (chiocs.delta.tool_calls) {
-        for (const tool of chiocs.delta.tool_calls) {
-          await cb(
-            {
-              id: tool.id,
-              name: tool.function.name,
-              args: JSON.parse(tool.function.arguments.trim()),
-            },
-            MessageType.Tools,
-          );
+      contents.delta = mergeWith(contents.delta, omit(item.delta, 'role', 'tool_calls'), (a, b) => {
+        if ([typeof a, typeof b].every(item => item === 'string')) {
+          return a + b;
         }
-      }
+        return b;
+      });
     }
-    if (item.usage) {
-      usage = item.usage;
-    }
-  }
+  };
 
-  if (thinking) await cb(thinking, MessageType.Thinking);
-  if (content) await cb(content, MessageType.Content);
-  if (usage) await cb(usage, MessageType.Usage);
+  return {
+    feed,
+    contents,
+  };
 };

@@ -1,47 +1,54 @@
 import type { Anthropic } from '@/types/anthropic';
-import { MessageType, SseCallback } from '@/types';
+import { mergeWith } from 'lodash-es';
 
-export const createAnthropicParseStreamJson = () => {
-  let toolId = '';
-  let toolName = '';
-  let toolCall = '';
+export const createAnthropicStreamParser = () => {
+  const contents: any[] = [];
+  let delta = {};
 
-  return async (streamJson: Anthropic.StreamResponse[], cb: SseCallback) => {
-    let usage: Anthropic.Usage | undefined = undefined;
-    // let partial_json;
-    for (const item of streamJson) {
-      if (item.type === 'ping') continue;
-      if (item.type === 'content_block_delta') {
-        if (item.delta.type === 'thinking_delta') {
-          await cb(item.delta.thinking, MessageType.Thinking);
-        } else if (item.delta.type === 'text_delta') {
-          await cb(item.delta.text, MessageType.Content);
-        } else if (item.delta.type === 'input_json_delta') {
-          toolCall += item.delta.partial_json;
-        }
-      } else if (item.type === 'message_delta') {
-        usage = item.usage;
-      } else if (item.type === 'content_block_start') {
-        if (item.content_block.type === 'tool_use') {
-          toolId = item.content_block.id;
-          toolName = item.content_block.name;
-        }
-      } else if (item.type === 'content_block_stop') {
-        if (toolId) {
-          await cb(
-            {
-              id: toolId,
-              name: toolName,
-              args: JSON.parse(toolCall.trim()),
-            },
-            MessageType.Tools,
-          );
-          toolId = '';
-          toolName = '';
-          toolCall = '';
-        }
-      }
+  const feed = (chunk: string) => {
+    const item = JSON.parse(chunk) as Anthropic.StreamResponse;
+    switch (item.type) {
+      case 'content_block_delta':
+        delta = mergeWith(delta, item.delta, (a, b, key) => {
+          if (key === 'type') {
+            if (b === 'signature_delta') return a;
+            return b;
+          }
+          if ([typeof a, typeof b].every(item => item === 'string')) {
+            return a + b;
+          }
+          return b;
+        });
+        break;
+      case 'content_block_start':
+        delta = item.content_block;
+        break;
+      case 'content_block_stop':
+        contents.push(delta);
+        delta = {};
+        break;
+
+      case 'message_start':
+        contents.push(item);
+        break;
+      case 'message_delta':
+        contents.push(item);
+        break;
+      case 'message_stop':
+        contents.push(item);
+        break;
+
+      case 'ping':
+        break;
+      default:
+        console.error(JSON.stringify(item));
+        contents.push(item);
+        break;
     }
-    if (usage) await cb(usage, MessageType.Usage);
+  };
+
+  return {
+    feed,
+    contents,
   };
 };

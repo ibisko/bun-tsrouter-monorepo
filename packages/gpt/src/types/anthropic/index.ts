@@ -26,7 +26,8 @@ export namespace Anthropic {
           thinking: string;
         }
       | { type: 'text_delta'; text: string }
-      | { type: 'input_json_delta'; partial_json: string };
+      | { type: 'input_json_delta'; partial_json: string }
+      | { type: 'signature_delta'; signature: string };
   }
 
   export type Usage = {
@@ -36,14 +37,14 @@ export namespace Anthropic {
     server_tool_use: {
       web_search_requests: number;
     };
-    service_tier: string;
+    service_tier: string; // "standard"
   };
 
   /** 消息结束：包含 token 用量统计 */
   interface MessageDeltaEvent {
     type: 'message_delta';
     delta: {
-      stop_reason: string | null; // "end_turn" | null
+      stop_reason: string | null; // "end_turn" | "tool_use" | null
       stop_sequence: number | null;
     };
     usage: Usage;
@@ -63,6 +64,15 @@ export namespace Anthropic {
           id: string;
           name: string;
           input: {};
+        }
+      | {
+          type: 'text';
+          text: '';
+        }
+      | {
+          type: 'thinking';
+          thinking: '';
+          signature: '';
         };
   }
 
@@ -70,7 +80,28 @@ export namespace Anthropic {
 
   type ContentBlockStop = { type: 'content_block_stop'; index: number };
 
-  export type StreamResponse = Ping | MessageDeltaEvent | ContentBlockStart | ContentBlockDeltaEvent | ContentBlockStop;
+  type MessageStart = {
+    type: 'message_start';
+    message: {
+      id: string;
+      type: 'message';
+      role: 'assistant';
+      model: string;
+      content: [];
+      stop_reason: null;
+      stop_sequence: null;
+      usage: {
+        input_tokens: 0;
+        output_tokens: 0;
+      };
+    };
+  };
+
+  type MessageStop = {
+    type: 'message_stop';
+  };
+
+  export type StreamResponse = Ping | MessageDeltaEvent | MessageStart | MessageStop | ContentBlockStart | ContentBlockDeltaEvent | ContentBlockStop;
 }
 
 type Content = ContentText | ContentImage | ContentToolUse | ContentToolResult | ContentThinking;
