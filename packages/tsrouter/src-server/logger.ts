@@ -63,6 +63,7 @@ export function createLogger(options: LoggerOptions = {}) {
         logData.lv = lv;
         try {
           const res = await stdout?.(logData);
+          if (stdout && !res) return;
           if (res) logData = res;
           const line = JSON.stringify(logData);
 

@@ -4,7 +4,7 @@ import { BunServeHandler, Middleware } from './type';
 import { createSseMethod } from './core/sse';
 import { createPostFormData } from './core/postFormData';
 import type { MaybePromise } from 'bun';
-import { toKebabCase } from '@/utils/kebabCase';
+import { parseRoutePath } from '@/utils/kebabCase';
 import { createPutFile, createPutFileXhr } from './core/putFile';
 
 export const procedure = {
@@ -38,8 +38,8 @@ export const createRouter = ({ prefix = '/', router, logger, middlewares, option
   const routes: Record<string, () => MaybePromise<Response>> = {};
 
   const parseRouter = (router: any, prefix: string) => {
-    for (const [key, func] of Object.entries(router)) {
-      const segment = key === '*' ? key : key.startsWith('$') ? `:${toKebabCase(key.slice(1))}` : toKebabCase(key);
+    for (let [key, func] of Object.entries(router)) {
+      const segment = parseRoutePath(key);
       const routePath = `${prefix}/${segment}`;
 
       if (typeof func === 'function') {
