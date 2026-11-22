@@ -1,14 +1,13 @@
-import { Control, Controller, RegisterOptions } from 'react-hook-form';
-import { Select } from '../Select';
+import { Control, Controller, FieldValues, RegisterOptions } from 'react-hook-form';
+import { Select, SelectProps } from '../Select';
 
-type FromSelectProps<T extends Record<string, any>> = {
+type FromSelectProps<T extends FieldValues> = Omit<SelectProps, 'value' | 'onChange'> & {
   name: keyof T;
   control: Control<T, any, T>;
-  options: { label: React.ReactNode; value: any }[];
   rules?: Omit<RegisterOptions<T, any>, 'valueAsNumber' | 'valueAsDate' | 'setValueAs' | 'disabled'>;
-  placeholder?: string;
 };
-export const FromSelect = <T extends Record<string, any> = {}>({ name, control, options, rules, placeholder }: FromSelectProps<T>) => {
+
+export const FromSelect = <T extends FieldValues = {}>({ name, control, rules, ...props }: FromSelectProps<T>) => {
   return (
     <Controller
       name={name}
@@ -17,9 +16,9 @@ export const FromSelect = <T extends Record<string, any> = {}>({ name, control, 
       render={({ field, fieldState }) => (
         <>
           <Select
+            {...props}
+            {...field}
             value={field.value ?? ''}
-            placeholder={placeholder}
-            options={options}
             onChange={val => {
               field.onChange(val);
             }}

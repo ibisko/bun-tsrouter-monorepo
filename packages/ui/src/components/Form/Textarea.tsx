@@ -1,13 +1,13 @@
-import { Control, Controller, RegisterOptions } from 'react-hook-form';
-import { Textarea } from '../Input';
+import { Control, Controller, FieldValues, RegisterOptions } from 'react-hook-form';
+import { Textarea, TextareaProps } from '../Input';
 
-type FormInputProps<T extends Record<string, any>> = {
+type FormInputProps<T extends FieldValues> = Omit<TextareaProps, 'value' | 'onTextChange'> & {
   name: keyof T;
   control: Control<T, any, T>;
   rules?: Omit<RegisterOptions<T, any>, 'valueAsNumber' | 'valueAsDate' | 'setValueAs' | 'disabled'>;
-  placeholder?: string;
 };
-export const FormTextarea = <T extends Record<string, any>>({ name, control, placeholder, rules }: FormInputProps<T>) => {
+
+export const FormTextarea = <T extends FieldValues>({ name, control, rules, ...props }: FormInputProps<T>) => {
   return (
     <Controller
       name={name}
@@ -15,7 +15,7 @@ export const FormTextarea = <T extends Record<string, any>>({ name, control, pla
       rules={rules}
       render={({ field, fieldState }) => (
         <>
-          <Textarea placeholder={placeholder} {...field} value={field.value ?? ''} />
+          <Textarea {...props} {...field} value={field.value ?? ''} onTextChange={val => field.onChange(val)} />
           <div>{fieldState.error?.message}</div>
         </>
       )}

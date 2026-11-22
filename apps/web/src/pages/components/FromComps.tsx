@@ -20,19 +20,13 @@ export const FromComps = () => {
       <div className="font-bold">Form Data</div>
 
       <div>{'<Form.Input/>'}</div>
-      <Form.Input<FormData> name="account" control={control} placeholder="pls input your email" rules={{ required: 'pls input account!' }} />
+      <Form.Input name="account" control={control} placeholder="pls input your email" rules={{ required: 'pls input account!' }} />
 
       <div>{'<Form.PasswordInput/>'}</div>
-      <Form.PasswordInput<FormData>
-        name="password"
-        control={control}
-        autoComplete="off"
-        placeholder="pls input your password"
-        rules={{ required: 'pls input password!' }}
-      />
+      <Form.PasswordInput name="password" control={control} placeholder="pls input your password" rules={{ required: 'pls input password!' }} />
 
       <div>{'<Form.Select/>'}</div>
-      <Form.Select<FormData>
+      <Form.Select
         name="selectType"
         control={control}
         options={[
@@ -46,7 +40,7 @@ export const FromComps = () => {
       />
 
       <div>{'<Form.Textarea/>'}</div>
-      <Form.Textarea<FormData> name="remark" control={control} placeholder="pls input remark" rules={{ required: 'pls input remark' }} />
+      <Form.Textarea name="remark" control={control} placeholder="pls input remark" rules={{ required: 'pls input remark' }} />
 
       <div>
         <Button onClick={handleSubmit(submit)}>Submit</Button>

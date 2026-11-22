@@ -1,25 +1,13 @@
-import { Control, Controller, RegisterOptions } from 'react-hook-form';
-import { Input } from '../Input/BaseInput';
+import { Control, Controller, FieldValues, RegisterOptions } from 'react-hook-form';
+import { Input, InputProps } from '../Input/BaseInput';
 
-type FormInputProps<T extends Record<string, any>> = {
-  defaultValue?: any;
+type FormInputProps<T extends FieldValues> = InputProps & {
   name: keyof T;
   control: Control<T, any, T>;
   rules?: Omit<RegisterOptions<T, any>, 'valueAsNumber' | 'valueAsDate' | 'setValueAs' | 'disabled'>;
-  placeholder?: string;
-  type?: 'text' | 'password';
-  autoComplete?: 'on' | 'off';
-  onKeyDown?: (e: React.KeyboardEvent<HTMLInputElement>) => void;
 };
-export const FormInput = <T extends Record<string, any>>({
-  name,
-  control,
-  placeholder,
-  type = 'text',
-  autoComplete = 'off',
-  rules,
-  onKeyDown,
-}: FormInputProps<T>) => {
+
+export const FormInput = <T extends FieldValues>({ name, control, rules, ...props }: FormInputProps<T>) => {
   return (
     <Controller
       name={name}
@@ -27,14 +15,7 @@ export const FormInput = <T extends Record<string, any>>({
       rules={rules}
       render={({ field, fieldState }) => (
         <>
-          <Input
-            type={type}
-            autoComplete={autoComplete === 'off' && type === 'password' ? 'new-password' : autoComplete}
-            placeholder={placeholder}
-            onKeyDown={onKeyDown}
-            {...field}
-            value={field.value ?? ''}
-          />
+          <Input {...props} {...field} />
           <div>{fieldState.error?.message}</div>
         </>
       )}

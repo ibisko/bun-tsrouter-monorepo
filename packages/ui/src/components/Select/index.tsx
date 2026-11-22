@@ -12,9 +12,8 @@ type LableItem<T extends Value> = {
   value: T;
 };
 
-type SelectProps<T extends Value> = {
+export type SelectProps<T extends Value = Value> = {
   className?: string;
-  defaultValue?: T;
   value?: T;
   placeholder?: string;
   side?: Side;
@@ -28,7 +27,6 @@ export const Select = <T extends Value>({
   className,
   placeholder,
   value,
-  defaultValue,
   options,
   clearable = true,
   side = 'bottom',
@@ -61,12 +59,12 @@ export const Select = <T extends Value>({
         </div>
 
         <div className="flex items-center gap-1 py-1.5 pr-1.5">
-          {clearable && (defaultValue ? value !== defaultValue : !!triggerValue) ? (
+          {clearable && !!triggerValue ? (
             <LucideX
               className="size-4 rounded text-muted-foreground hover:bg-accent text-xs cursor-pointer"
               onClick={e => {
                 e.stopPropagation();
-                onChange?.(defaultValue as any);
+                onChange?.(undefined as any);
               }}
             />
           ) : (

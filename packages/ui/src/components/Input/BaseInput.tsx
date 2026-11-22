@@ -1,7 +1,7 @@
 import { cn } from '@/utils/cn';
 import { useId } from 'react';
 
-const inputSelfClass = cn(
+export const inputSelfClass = cn(
   'min-w-0 outline-none',
   // 表单验证错误时
   'aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive',
@@ -13,10 +13,9 @@ const inputSelfClass = cn(
   'placeholder:text-muted-foreground',
 );
 
-/** 专为 <input/> <textarea/> 特质 */
-export const inputClass = cn(
-  inputSelfClass,
-  'h-8 w-full px-3 py-1 rounded-md shadow-xs transition-[color,box-shadow]',
+/** 外形+输入样式 */
+export const inputWrapperClass = cn(
+  'h-9 w-full px-3 py-1 rounded-md shadow-xs transition-[color,box-shadow]',
   'border border-input',
   'bg-transparent',
   'focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px]',
@@ -25,12 +24,13 @@ export const inputClass = cn(
 export type InputProps = React.ComponentProps<'input'> & {
   onEnter?: (e: React.KeyboardEvent<HTMLInputElement>) => void;
 };
+
 export function Input({ className, onEnter, ...props }: InputProps) {
   const id = useId();
   return (
     <input
       id={id}
-      className={cn(inputClass, className)}
+      className={cn(inputSelfClass, inputWrapperClass, className)}
       onKeyDown={e => {
         if (!onEnter) return;
         if (e.code === 'Enter') {
@@ -39,30 +39,5 @@ export function Input({ className, onEnter, ...props }: InputProps) {
       }}
       {...props}
     />
-  );
-}
-
-type InputGroupProps = InputProps & {
-  prefixSlot?: React.ReactNode;
-  suffixSlot?: React.ReactNode;
-};
-export function InputGroup({ className, prefixSlot, suffixSlot, onEnter, ...props }: InputGroupProps) {
-  const id = useId();
-  return (
-    <div className={cn(inputClass, 'flex items-center', prefixSlot && 'pl-0', suffixSlot && 'pr-0', className)}>
-      {prefixSlot}
-      <input
-        id={id}
-        className={cn(inputSelfClass, 'flex-1')}
-        onKeyDown={e => {
-          if (!onEnter) return;
-          if (e.code === 'Enter') {
-            onEnter(e);
-          }
-        }}
-        {...props}
-      />
-      {suffixSlot}
-    </div>
   );
 }
