@@ -43,8 +43,8 @@ class SseServiceClass implements ServiceClass {
           const callback: WriteFunc = async (data, event = 'message') => {
             request.signal.throwIfAborted();
             watchDog.feed();
-            const resData = JSON.stringify({ id, data, event });
-            controller.enqueue(encoder.encode(resData + '\n\n'));
+            const resData = `event: ${event}\nid: ${id}\ndata: ${typeof data === 'string' ? data : JSON.stringify(data)}\n\n`;
+            controller.enqueue(encoder.encode(resData));
             id++;
           };
 

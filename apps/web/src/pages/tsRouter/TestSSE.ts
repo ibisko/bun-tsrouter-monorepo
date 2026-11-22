@@ -5,7 +5,8 @@ export const sseTest1 = async () => {
   let startCount = 0;
   const callback = await Api.test.tsRouter.sse1.sse({ startCount, name: 'nnhu' });
   await callback(({ data }) => {
-    if (startCount !== data.startCount) {
+    const jsondata = JSON.parse(data);
+    if (startCount !== jsondata.startCount) {
       throw new Error('startCount 对不上');
     }
     startCount++;

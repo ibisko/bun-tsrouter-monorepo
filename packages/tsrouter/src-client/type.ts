@@ -3,6 +3,7 @@ import type { Func, IsPlainObject } from '@packages/utils/types';
 import type { Method } from '@/types';
 import { RestApiMethod } from '@packages/utils';
 import type { MaybePromise } from 'bun';
+import { type EventSourceMessage } from 'eventsource-parser';
 
 export type TsRouterOptions = {
   baseUrl: string;
@@ -70,8 +71,4 @@ type StandardHandler<T, R> =
   T extends z.ZodObject ? (params: z.input<T>, options?: MethodOptions) => Promise<R>
                         : (parmas?: null, options?: MethodOptions) => Promise<R>;
 
-type SseHandlerCallback = <K = any>(callback: SseMessageHandler<K>) => Promise<void>;
-
-export type SseMessageHandler<T = any> = {
-  (data: { id: number; event: string; data: T }): void;
-};
+type SseHandlerCallback = (onEvent: (data: EventSourceMessage) => void) => Promise<void>;

@@ -19,8 +19,8 @@
   "keywords": [],
   "author": "",
   "license": "ISC",
-  "devDependencies": {},
   "dependencies": {
-    "@packages/utils": "workspace:*"
+    "@packages/utils": "workspace:*",
+    "eventsource-parser": "^4.1.3"
   }
 }
