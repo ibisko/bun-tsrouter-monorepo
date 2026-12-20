@@ -1,130 +1,36 @@
-import pLimit from 'p-limit';
-import type { MaybePromise } from 'bun';
-import { cloneDeep, merge } from 'lodash-es';
-import { createWriteStream, type WriteStream } from 'fs';
+import pino from 'pino';
+export type Logger = pino.Logger;
 
 type LoggerOptions = {
-  stdoutPath?: string;
-  stderrPath?: string;
-  /**
-   * 写入文件前的变换回调，返回值作为最终写入的日志数据
-   *
-   * 注意：回调在 p-limit 串行队列的临界区内执行，禁止调用本 logger（含 child）的任何日志方法并 await，
-   * 否则该次调用会排队等待自己释放槽位，造成死锁
-   */
-  stdout?: (data: Record<string, any>) => MaybePromise<Record<string, any> | void>;
-  resetSignal?: NodeJS.Signals;
+  dirPath?: string;
+  /** 文件夹里日志文件总大小的上限（字节），到了就不再写文件 */
+  maxDirSize?: number;
 };
 
 /**
  * 创建日志
  * - 监听进程 SIGUSR1 信号触发重置写入日志的句柄
  */
-export function createLogger(options: LoggerOptions = {}) {
-  const { stdout, stdoutPath, stderrPath, resetSignal = 'SIGUSR1' } = options;
+export function createLogger(options: LoggerOptions = {}): Logger {
+  const targets: pino.TransportTargetOptions[] = [
+    {
+      target: 'pino-pretty',
+      options: {
+        colorize: true,
+        translateTime: 'SYS:mm/dd HH:MM:ss', // 可读的本地时间，不写的话是时间戳
+        messageFormat: '{req.method} {reqId} {msg}', // 消息模板，可以引用日志里的字段
+        singleLine: true, // 对象和消息同一行，错误仍然是多行
+        ignore: 'pid,hostname,reqId,req.method', // 不显示的字段
+      },
+    },
+  ];
 
-  const limiter = pLimit(1);
-  let stdoutWriter: WriteStream | undefined;
-  let stderrWriter: WriteStream | undefined;
-  if (stdoutPath) {
-    stdoutWriter = createWriter(stdoutPath);
-  }
-  if (stderrPath) {
-    stderrWriter = createWriter(stderrPath);
-  }
-
-  const reset = () =>
-    limiter(async () => {
-      try {
-        if (stdoutPath) {
-          stdoutWriter?.end();
-          stdoutWriter = createWriter(stdoutPath);
-        }
-        if (stderrPath) {
-          stderrWriter?.end();
-          stderrWriter = createWriter(stderrPath);
-        }
-      } catch (error) {
-        console.error('logger reset failed', error);
-      }
+  if (options.dirPath) {
+    targets.push({
+      target: './transport.mjs',
+      options: { dirPath: options.dirPath, maxDirSize: options.maxDirSize },
     });
-
-  if (stdoutPath || stderrPath) {
-    process.on(resetSignal, reset);
   }
 
-  let dropped = 0;
-  const createLoggerData = (params: Record<string, any> = {}) => {
-    // 输出
-    const output = (lv: LoggerLevel, data: any = {}) =>
-      limiter(async () => {
-        let logData = { time: 0, lv, ...params, ...data };
-        logData.time = Date.now();
-        logData.lv = lv;
-        try {
-          const res = await stdout?.(logData);
-          if (stdout && !res) return;
-          if (res) logData = res;
-          const line = JSON.stringify(logData);
-
-          const isStderr = ['error', 'warn', 'fatal'].includes(lv);
-          const writer = isStderr ? stderrWriter || stdoutWriter : stdoutWriter;
-          if (writer) {
-            if (!writer.writableNeedDrain) {
-              if (dropped) {
-                console.error(`dropped: ${dropped}`);
-                dropped = 0;
-              }
-              writer.write(line + '\n');
-            } else {
-              dropped++;
-            }
-          }
-          if (isStderr) {
-            console.error(line);
-          } else {
-            console.log(line);
-          }
-        } catch (error) {
-          console.error('logger write failed', error);
-        }
-      });
-
-    return {
-      child: (e: Record<string, any>) => createLoggerData(merge(cloneDeep(params), e)),
-      info: (e?: LoggerErrorParam) => output('info', e),
-      warn: (e?: LoggerErrorParam) => output('warn', e),
-      error: (e?: LoggerErrorParam) => output('error', e),
-      /** 开发调试信息 */
-      debug: (e?: LoggerErrorParam) => output('debug', e),
-      /** 严重故障，服务可能无法继续正常运行 */
-      fatal: (e?: LoggerErrorParam) => output('fatal', e),
-      /**
-       * 最细粒度的执行过程，通常用于深入排查问题
-       * 函数调用、循环每次迭代、详细执行路径
-       */
-      trace: (e?: LoggerErrorParam) => output('trace', e),
-    };
-  };
-
-  return createLoggerData();
+  return pino(pino.transport({ targets }));
 }
-
-const createWriter = (path: string) => {
-  const stream = createWriteStream(path, { flags: 'a+', highWaterMark: 4e6 });
-  stream.on('error', error => console.error(`logger stream ${path} error`, error));
-  return stream;
-};
-
-type LoggerLevel = 'error' | 'warn' | 'info' | 'debug' | 'fatal' | 'trace';
-type LoggerErrorParam = {
-  step?: 'middleware' | 'validation' | 'service' | 'serviceAccident';
-  func?: string;
-  msg: string;
-  /** 具体原因 */
-  reason?: string;
-  /** 挂载参数 */
-  data?: Record<string, any>;
-};
-
-export type Logger = Awaited<ReturnType<typeof createLogger>>;

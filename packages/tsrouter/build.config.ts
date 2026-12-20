@@ -7,6 +7,11 @@ export default defineConfig([
     outDir: './dist/server',
   },
   {
+    watch: './src-server',
+    entry: './src-server/transport.mts',
+    outDir: './dist/server',
+  },
+  {
     watch: './src-client',
     entry: './src-client/main.ts',
     outDir: './dist/client',

@@ -31,7 +31,7 @@ export const trycatchAndMiddlewaresHandle = (method: string, callback: Middlewar
           ip: server.requestIP(request),
         },
       });
-      reqLogger.info();
+      reqLogger.info({});
 
       const resHeaders = new Headers();
       resHeaders.set('Content-Type', 'application/json');
