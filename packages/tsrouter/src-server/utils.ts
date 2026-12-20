@@ -24,11 +24,10 @@ export const trycatchAndMiddlewaresHandle = (method: string, callback: Middlewar
     const methodService: BunServeHandler = async (request: Bun.BunRequest, server: Bun.Server<undefined>) => {
       reqId++;
       const reqLogger = logger.child({
-        reqId: `req-${reqId}`,
+        reqId,
         req: {
           method: request.method.toUpperCase(),
           url: request.url,
-          ip: server.requestIP(request),
         },
       });
       reqLogger.info({});

@@ -51,17 +51,10 @@ bun dev
 
 # Feature Todo
 
-- [ ] 单元测试、集成测试
-  - [ ] 全功能检查，提前知道平台异常，如termux
-- [ ] git webhook 部署
-- [ ] UI 多主题色
+- [x] UI 多主题色
 - [ ] `socket.io`
 
-# fontmin
-
-缩小字体文件，提取字体的子集
-
-## 前置安装
+## 可安装字体工具
 
 macos
 
@@ -74,6 +67,7 @@ brew install woff2
 ```
 
 ```sh
+# 缩小字体文件，提取字体的子集
 bun run ./scripts/fontmin.ts
 # 具体操作可修改
 ```

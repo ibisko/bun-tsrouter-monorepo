@@ -2,17 +2,19 @@ import path from 'path';
 import { promises as fs } from 'fs';
 import { Client } from 'fb-watchman';
 import { WatchmanClient } from './watchman';
-import { TsdownActions } from './TsdownActions';
-import { spawnHandle, WaitInit } from './uitls';
+import { TsdownActions } from './build';
+import { spawnHandle } from './spawn';
+import { WaitInit } from './WaitInit';
 import { repo } from './repo';
-export { defineConfig } from './TsdownActions';
 
-async function dev(isAgentApp?: boolean) {
+async function dev() {
   const waitInit = new WaitInit();
-  const mapSubscription = new Map<string, () => Promise<void>>();
+  const mapSubscription = new Map<string, { dirPath: string; actions: (() => Promise<void>)[] }>();
   const _client = new Client();
   _client.on('subscription', async resp => {
-    await mapSubscription.get(resp.subscription)?.();
+    const actions = mapSubscription.get(resp.subscription)?.actions;
+    if (!actions) return;
+    await Promise.all(actions.map(action => action().catch(error => console.error(error))));
     waitInit.exec(resp.subscription);
   });
 
@@ -24,21 +26,23 @@ async function dev(isAgentApp?: boolean) {
   const buildConfigs = await repo(tsdownActions);
   for (const item of buildConfigs) {
     const subscriptionName = `tsdown:${item.relativePath}`;
-    mapSubscription.set(subscriptionName, item.action);
-    const dirPath = path.join(RootDir, item.relativePath);
+    const group = mapSubscription.get(subscriptionName);
+    if (group) {
+      group.actions.push(item.action);
+      continue;
+    }
+    mapSubscription.set(subscriptionName, { dirPath: path.join(RootDir, item.relativePath), actions: [item.action] });
+  }
+  // 订阅一建立 watchman 就会发首_build 通知，所以先把同一个 watch 目录的任务归齐，再逐个订阅
+  for (const [subscriptionName, { dirPath }] of mapSubscription) {
     waitInit.add(subscriptionName);
     await client.subscribe(dirPath, subscriptionName);
   }
 
   await waitInit.wait();
 
-  if (isAgentApp) {
-    spawnHandle('bun run --watch --no-clear-screen ./src/main.ts', path.join(RootDir, './agent/server'));
-    spawnHandle('bun run dev', path.join(RootDir, './agent/web'));
-  } else {
-    spawnHandle('bun run --watch --no-clear-screen ./src/main.ts', path.join(RootDir, './apps/server'));
-    spawnHandle('bun run dev', path.join(RootDir, './apps/web'));
-  }
+  spawnHandle('bun run --watch --no-clear-screen ./src/main.ts', path.join(RootDir, './apps/server'));
+  spawnHandle('bun run dev', path.join(RootDir, './apps/web'));
 }
 
 // todo init
@@ -58,8 +62,6 @@ async function init() {
 async function main() {
   if (process.argv.includes('--dev')) {
     await dev();
-  } else if (process.argv.includes('--agent')) {
-    await dev(true);
   } else if (process.argv.includes('--init')) {
     await init();
   } else {

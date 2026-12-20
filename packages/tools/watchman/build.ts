@@ -1,14 +1,43 @@
 import path from 'path';
+import chalk from 'chalk';
 import plimit from 'p-limit';
 import { build } from 'tsdown';
-import { startTimer, tsdownDefaultOptions, tsdownServerOptions } from './uitls';
+import type { InlineConfig } from 'tsdown';
 
-type BuildWrapperParam = {
-  cwd: string;
+export const tsdownDefaultOptions: InlineConfig = {
+  format: ['esm'],
+  dts: { tsgo: true },
+  deps: { neverBundle: true },
+  clean: false,
+  logLevel: 'warn',
+};
+
+export const tsdownServerOptions: InlineConfig = {
+  format: ['esm'],
+  dts: { emitDtsOnly: true, tsgo: true },
+  clean: false,
+  logLevel: 'warn',
+};
+
+export const startTimer = (prefix: string) => {
+  const start = performance.now();
+  return () => {
+    const ms = ~~(performance.now() - start);
+    const d = ms < 1e3 ? `${ms}ms` : `${ms / 1e3}s`;
+    console.log(`${chalk.gray(prefix)} - ${chalk.greenBright(d)}`);
+  };
+};
+
+/** build.config.ts 里每一项的参数 */
+export type BuildConfigParam = {
   watch: string;
   entry: string;
   outDir?: string;
   onlyDts?: boolean;
+};
+
+type BuildWrapperParam = BuildConfigParam & {
+  cwd: string;
 };
 
 export class TsdownActions {
@@ -36,19 +65,3 @@ export class TsdownActions {
     };
   };
 }
-
-type DefineConfigParam = {
-  watch: string;
-  entry: string;
-  outDir?: string;
-  onlyDts?: boolean;
-};
-export const defineConfig = (params: DefineConfigParam | DefineConfigParam[]) => (cwd: string) => {
-  return function (this: TsdownActions) {
-    if (Array.isArray(params)) {
-      return params.map(item => this.buildWrapper({ ...item, cwd }));
-    } else {
-      return [this.buildWrapper({ ...params, cwd })];
-    }
-  };
-};

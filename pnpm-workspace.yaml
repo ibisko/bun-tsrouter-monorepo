@@ -6,6 +6,5 @@ allowBuilds:
   prisma: true
 
 packages:
-  - 'agent/*'
   - 'apps/*'
   - 'packages/*'

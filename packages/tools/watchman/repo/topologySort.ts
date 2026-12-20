@@ -47,6 +47,8 @@ const detectCircularDependencies = (topologyList: Topology[]) => {
 
   const dfs = (currentPath: Set<string>, name: string) => {
     for (const dep of topologyMap.get(name)!.dependence) {
+      // 不在扫描结果里的依赖（比如被排除规则过滤掉）不参与检测
+      if (!topologyMap.has(dep)) continue;
       if (checkedSet.has(dep)) continue;
       const nextPath = new Set<string>(currentPath);
       if (nextPath.has(dep)) {

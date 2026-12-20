@@ -34,7 +34,7 @@ export class WatchmanClient {
     }
     const relativePath = resp.relative_path!;
     const sub: SubscriptionConfig = {
-      expression: ['suffix', ['ts', 'cts', 'tsx', 'js', 'cjs', 'jsx']],
+      expression: ['suffix', ['ts', 'cts', 'mts', 'tsx', 'js', 'cjs', 'mjs', 'jsx']],
       fields: ['name', 'size', 'exists', 'type'],
       relative_root: relativePath,
     };

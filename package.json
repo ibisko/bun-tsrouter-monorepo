@@ -3,8 +3,7 @@
   "version": "1.0.0",
   "scripts": {
     "init-app": "pnpm i && bun run ./packages/tools/watchman/main.ts --init",
-    "dev": "bun run ./packages/tools/watchman/main.ts --dev",
-    "agent": "bun run ./packages/tools/watchman/main.ts --agent"
+    "dev": "bun run ./packages/tools/watchman/main.ts --dev"
   },
   "keywords": [],
   "author": "",
