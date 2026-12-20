@@ -3,6 +3,7 @@ datasource db {
 }
 
 generator client {
+  runtime  = "bun"
   provider = "prisma-client"
   output   = "../generated"
 }

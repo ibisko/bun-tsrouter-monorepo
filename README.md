@@ -56,22 +56,6 @@ bun dev
 - [ ] git webhook 部署
 - [ ] UI 多主题色
 - [ ] `socket.io`
-- [ ] agent 基于现成的工具进行组合，不要新的东西
-  <!-- - [ ] 集群 linux 复用同个端口 -->
-  <!-- - [ ] 更新策略，如何处理新增和关闭服务 -->
-  <!-- - [ ] 优雅管理进程更新 pm-bun -->
-
-# redis 应用场景
-
-- [ ] 分布式事务锁，任务队列
-<!-- - [x] `zadd` 滑动窗口限流
-      `apps/server/src/middlewares/limitRate.ts` -->
-
-# 设想工具web，项目可视化
-
-- 方便添加svg
-- 可视化自动构建
-<!-- - 文件树，有被描述的文件标记，可查阅 -->
 
 # fontmin
 
@@ -100,12 +84,11 @@ bun run ./scripts/fontmin.ts
 - bun的monorepo引入packages可以源码.ts文件引入
 
 ```sh
-# 有时候遇到 watchman 的警告，这样就好了
+# 删除监听的目录就会有 watchman 的报错，删除后重新 `pnpm dev` 即可
 watchman watch-del '/Users/xxxx/bun-tsrouter-monorepo'
-
-# 移除当前目录的 watchman 项目根记录
-watchman watch-del .
-
-# 接着直接重启即可，因为脚本里已经有 watch-project 了
-# 因为用了 watch-project 命令，向上找到 .watchmanconfig 为止来作为根目录，就别删这个文件了
+# 向上找到 .watchmanconfig 为止来作为根目录，就别删这个文件了
 ```
+
+---
+
+- 慎用 `backdrop-blur` ，组件滚动的时候很卡

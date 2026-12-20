@@ -5,7 +5,6 @@ import { getUserInfo } from '@/services/users';
 import { tsRouter } from '@/services/tsRouterTest';
 import { authMiddleware } from '@/middlewares/auth';
 import { uploadFile1 } from '@/services/tsRouterTest/upload';
-import { trigger } from '@/middlewares/limitRate';
 import { corsMiddleware, optionsService } from '@/middlewares/cors';
 
 export const logger = createLogger({
@@ -36,7 +35,7 @@ const mainWhiteListRouterTree = {
 export const mainAuthRouter = createRouter({
   prefix: '/api',
   logger,
-  middlewares: [trigger, corsMiddleware, authMiddleware],
+  middlewares: [corsMiddleware, authMiddleware],
   router: mainAuthRouterTree,
   optionsService,
 });
@@ -44,7 +43,7 @@ export const mainAuthRouter = createRouter({
 export const mainWhiteListRouter = createRouter({
   prefix: '/api',
   logger,
-  middlewares: [trigger, corsMiddleware],
+  middlewares: [corsMiddleware],
   router: mainWhiteListRouterTree,
   optionsService,
 });

@@ -1,9 +1,0 @@
-model BlackList {
-    id         Int       @id @default(autoincrement())
-    created_at DateTime  @default(now())
-    updated_at DateTime  @updatedAt
-    deleted_at DateTime?
-
-    ip     String  @unique
-    remark String?
-}
