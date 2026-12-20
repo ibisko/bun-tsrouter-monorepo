@@ -30,3 +30,7 @@
     scrollbar-color: oklch(0.7 0.02 106.5) transparent;
   }
 }
+
+html {
+  overscroll-behavior: none;
+}

@@ -34,7 +34,7 @@ export const DialogContent = ({
     <div
       ref={overlayRef}
       className={cn(
-        'fixed top-0 left-0 w-screen h-screen bg-background/20',
+        'fixed top-0 left-0 z-10 w-screen h-screen bg-background/20',
         'backdrop-blur-[2px]',
         'flex justify-center items-center',
         'fill-mode-forwards duration-200',

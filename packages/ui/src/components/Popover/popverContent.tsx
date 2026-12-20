@@ -83,7 +83,7 @@ export const PopoverContent = ({
   return createPortal(
     <div
       className={cn(
-        'fixed',
+        'fixed z-10',
         'fill-mode-forwards animation-duration-200',
         'animate-in zoom-in-95 fade-in-0',
         closeBeforeAnimate && 'animate-out zoom-out-95 fade-out-0',

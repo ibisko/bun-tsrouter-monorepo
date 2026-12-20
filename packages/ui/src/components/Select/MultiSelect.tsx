@@ -12,7 +12,7 @@ type LableItem<T> = {
 type GroupItem<T> = { groupName: string; children: LableItem<T>[] };
 type SelectOption<T> = LableItem<T> | GroupItem<T>;
 
-type MultiSelectProps<T> = {
+export type MultiSelectProps<T> = {
   className?: string;
   options?: SelectOption<T>[];
   side?: Side;

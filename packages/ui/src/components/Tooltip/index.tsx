@@ -5,8 +5,8 @@ import { Slot } from '@radix-ui/react-slot';
 import { PopoverContent } from '../Popover/popverContent';
 import { useMergedRefs } from '@/hooks/useMergedRefs';
 
-export const Tooltip = ({ className, title, children, ref, ...tooltipProps }: TooltipProps) => {
-  const { triggerRef, visible, onTrigger, onClose, ...props } = usePopover({});
+export const Tooltip = ({ className, title, children, ref, side, ...tooltipProps }: TooltipProps) => {
+  const { triggerRef, visible, onTrigger, onClose, ...props } = usePopover({ side });
   const slotRef = useMergedRefs(ref, triggerRef);
 
   return (
