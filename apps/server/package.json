@@ -10,6 +10,7 @@
   },
   "scripts": {
     "dev": "bun run ./src/main.ts",
+    "test": "bun test",
     "generate": "prisma generate",
     "diff": "prisma migrate diff --from-config-datasource --to-schema ./prisma/schema --script -o diff.sql",
     "execute": "prisma db execute --file diff.sql"

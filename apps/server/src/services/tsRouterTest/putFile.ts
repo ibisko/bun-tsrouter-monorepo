@@ -1,12 +1,13 @@
-import { procedure, ServiceError } from '@packages/tsrouter/server';
-import path from 'path';
+import { procedure, ServiceError, type Context } from '@packages/tsrouter/server';
+import { saveTmpFile } from './tmp';
 
-export const putFile1Router = procedure.putFile(async (stream, ctx) => {
+/** 把请求体里的文件流存到 __tmp，文件名从 X-FileName 请求头里取 */
+export const saveFile = async (stream: ReadableStream<Uint8Array>, ctx: Context) => {
   const fileName = ctx.headers.get('X-FileName');
   if (!fileName) throw new ServiceError({ message: 'no fileName' });
-  const writer = Bun.file(path.join(process.cwd(), '__tmp', fileName)).writer();
-  for await (const chunk of stream) {
-    await writer.write(chunk);
-  }
-  await writer.end();
-});
+  await saveTmpFile(fileName, stream);
+};
+
+export const putFileRouter = {
+  saveFile: procedure.putFile(saveFile),
+};

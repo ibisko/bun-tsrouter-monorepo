@@ -2,9 +2,9 @@ import path from 'path';
 import { createRouter, createLogger, procedure, ReplaceSpecificLeaf } from '@packages/tsrouter/server';
 import { authRouter } from '@/services/auth';
 import { getUserInfo } from '@/services/users';
-import { tsRouter } from '@/services/tsRouterTest';
+import { tsRouterTestRouter } from '@/services/tsRouterTest';
+import { saveFileWithHash } from '@/services/tsRouterTest/postFormData';
 import { authMiddleware } from '@/middlewares/auth';
-import { uploadFile1 } from '@/services/tsRouterTest/upload';
 import { corsMiddleware, optionsService } from '@/middlewares/cors';
 
 export const logger = createLogger({
@@ -25,11 +25,11 @@ const mainWhiteListRouterTree = {
   auth: authRouter,
 
   upload: {
-    file: procedure.postFormData(uploadFile1),
+    file: procedure.postFormData(saveFileWithHash),
   },
 
   test: {
-    tsRouter: tsRouter,
+    tsRouter: tsRouterTestRouter,
   },
 };
 

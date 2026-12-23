@@ -1,29 +1,20 @@
-import { procedure } from '@packages/tsrouter/server';
-import { sse1, sse2 } from './sse';
-import { get1, get2 } from './rest';
-import { uploadFile1 } from './upload';
+import { restRouter } from './rest';
+import { postFormDataRouter } from './postFormData';
+import { putFileRouter } from './putFile';
 import { downloadRouter } from './download';
-import { postFormData1Router, postFormDataFileRouter } from './postFormData';
-import { putFile1Router } from './putFile';
-import { ws1, ws2, ws3, ws4 } from './ws';
+import { sseRouter } from './sse';
+import { wsRouter } from './ws';
 
-export const tsRouter = {
-  get1: get1,
-  get2: get2,
-
-  sse1: sse1,
-  sse2: sse2,
-
-  ws1: ws1,
-  ws2: ws2,
-  ws3: ws3,
-  ws4: ws4,
-
-  upload1: procedure.postFormData(uploadFile1),
+/**
+ * 专门用来测试 tsrouter 的接口，挂在 /api/test/tsRouter 下，不需要登录
+ * 命名规则：key 写成「做了什么」，不写序号；同一种行为的成功、失败各写一个
+ * key 不能叫 get / post / ws 这些名字：client 把它们留给了请求方法
+ */
+export const tsRouterTestRouter = {
+  rest: restRouter,
+  postFormData: postFormDataRouter,
+  putFile: putFileRouter,
   download: downloadRouter,
-
-  postFormData1: postFormData1Router,
-  postFormDataFile: postFormDataFileRouter,
-
-  putFile1: putFile1Router,
+  sse: sseRouter,
+  ws: wsRouter,
 };
