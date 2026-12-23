@@ -10,6 +10,7 @@ import { corsMiddleware, optionsService } from '@/middlewares/cors';
 export const logger = createLogger({
   dirPath: path.join(process.cwd(), 'log'),
   maxDirSize: 10 * 1024 ** 3,
+  pretty: true,
 });
 
 // 权限路由

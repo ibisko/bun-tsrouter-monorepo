@@ -21,14 +21,14 @@ class SseServiceClass implements ServiceClass {
       service = args[0] as Function;
     }
 
-    return trycatchAndMiddlewaresHandle(this.method, async (request, ctx) => {
+    return trycatchAndMiddlewaresHandle(this.method, async (request, _, ctx) => {
       const param = zodSchema ? await parseZodSchema(request, zodSchema) : undefined;
       const stream = new ReadableStream({
         async start(controller) {
           const encoder = new TextEncoder();
           // 设置看门狗，每5s发送一次心跳来保持连接
           const watchDog = new WatchDog(() => {
-            console.log('设置看门狗，每5s发送一次心跳来保持连接');
+            // console.log('设置看门狗，每5s发送一次心跳来保持连接');
             controller.enqueue(encoder.encode(':\n\n'));
             watchDog.feed();
           }, 1e3 * 5);

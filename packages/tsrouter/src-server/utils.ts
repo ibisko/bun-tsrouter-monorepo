@@ -1,5 +1,5 @@
 import z from 'zod';
-import type { BunServeHandler, Context, Middleware, RouterSetup } from './type';
+import type { BunServeHandler, Context, RouterSetup } from './type';
 import { MiddlewareError, ServiceError, ValidationError } from './error';
 
 export const parseZodSchema = async (request: Bun.BunRequest, zodSchema: z.ZodObject) => {
@@ -19,18 +19,19 @@ export const parseZodSchema = async (request: Bun.BunRequest, zodSchema: z.ZodOb
 };
 
 let reqId = 0;
-export const trycatchAndMiddlewaresHandle = (method: string, callback: Middleware): RouterSetup => {
+type BunServeHandlerParameters = Parameters<BunServeHandler>;
+type Callback = (request: BunServeHandlerParameters[0], server: BunServeHandlerParameters[1], ctx: Context) => ReturnType<BunServeHandler>;
+export const trycatchAndMiddlewaresHandle = (method: string, callback: Callback): RouterSetup => {
   return (routePath, logger, middlewares, optionsService) => {
-    const methodService: BunServeHandler = async (request: Bun.BunRequest, server: Bun.Server<undefined>) => {
+    const methodService: BunServeHandler = async (request, server) => {
       reqId++;
       const reqLogger = logger.child({
-        reqId,
         req: {
           method: request.method.toUpperCase(),
-          url: request.url,
+          url: new URL(request.url).pathname,
         },
+        reqId,
       });
-      reqLogger.info({});
 
       const resHeaders = new Headers();
       resHeaders.set('Content-Type', 'application/json');
@@ -53,8 +54,9 @@ export const trycatchAndMiddlewaresHandle = (method: string, callback: Middlewar
         for (const mid of middlewares) {
           await mid(request, ctx);
         }
+        ctx.logger.info({});
         ctx.logger = ctx.logger.child({ step: 'service' });
-        return await callback(request, ctx);
+        return await callback(request, server, ctx);
       } catch (error) {
         if (error instanceof MiddlewareError) {
           ctx.logger.error({

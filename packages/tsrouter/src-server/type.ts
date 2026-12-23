@@ -16,7 +16,9 @@ export interface Context {
 /** 在 createRouter 中设置上下文 */
 export type RouterSetup = (path: string, logger: Logger, middlewares: Middleware[], optionsService: BunServeHandler) => void;
 
-export type BunServeHandler = Bun.Serve.Handler<Bun.BunRequest, Bun.Server<undefined>, unknown>;
+export type WebSocketData = { wsid: string };
+
+export type BunServeHandler = Bun.Serve.Handler<Bun.BunRequest, Bun.Server<WebSocketData>, Response | undefined | void>;
 
 // =============== 扩展方法SSE ===============
 

@@ -5,6 +5,7 @@ import { uploadFile1 } from './upload';
 import { downloadRouter } from './download';
 import { postFormData1Router, postFormDataFileRouter } from './postFormData';
 import { putFile1Router } from './putFile';
+import { ws1, ws2, ws3, ws4 } from './ws';
 
 export const tsRouter = {
   get1: get1,
@@ -12,6 +13,11 @@ export const tsRouter = {
 
   sse1: sse1,
   sse2: sse2,
+
+  ws1: ws1,
+  ws2: ws2,
+  ws3: ws3,
+  ws4: ws4,
 
   upload1: procedure.postFormData(uploadFile1),
   download: downloadRouter,

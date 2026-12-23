@@ -19,7 +19,7 @@ class RestApiServiceClass implements ServiceClass {
       service = args[0] as Func;
     }
 
-    return trycatchAndMiddlewaresHandle(this.method, async (request, ctx) => {
+    return trycatchAndMiddlewaresHandle(this.method, async (request, _, ctx) => {
       const param = zodSchema ? await parseZodSchema(request, zodSchema) : undefined;
       let response;
       if (param) {

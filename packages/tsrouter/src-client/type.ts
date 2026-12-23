@@ -61,6 +61,7 @@ export type ProcedureDef<M extends Method, T extends z.ZodObject | Func = any, R
   M extends 'putFile'  ? (file: BodyInit, options?: MethodOptions) => Promise<R> :
   M extends 'putFileXhr'  ? (file: XMLHttpRequestBodyInit, options?: XhrMethodOptions) => Promise<R> :
   M extends 'download' ? StandardHandler<T, Response> :
+  M extends 'ws' ? WsHandler<T> :
   M extends RestApiMethod ? StandardHandler<T, R> : never;
 };
 
@@ -70,5 +71,11 @@ type StandardHandler<T, R> =
   // prettier-ignore
   T extends z.ZodObject ? (params: z.input<T>, options?: MethodOptions) => Promise<R>
                         : (parmas?: null, options?: MethodOptions) => Promise<R>;
+
+// ws 没有 options：浏览器的 WebSocket 发不了自定义请求头，signal、timeout 也都没实现
+type WsHandler<T> =
+  // prettier-ignore
+  T extends z.ZodObject ? (params: z.input<T>) => Promise<WebSocket>
+                        : () => Promise<WebSocket>;
 
 type SseHandlerCallback = (onEvent: (data: EventSourceMessage) => void) => Promise<void>;

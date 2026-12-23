@@ -6,6 +6,7 @@ import { createPostFormData } from './core/postFormData';
 import type { MaybePromise } from 'bun';
 import { parseRoutePath } from '@/utils/kebabCase';
 import { createPutFile, createPutFileXhr } from './core/putFile';
+import { createWebsocket } from './core/ws';
 
 export const procedure = {
   // 基础 RestApi
@@ -20,6 +21,7 @@ export const procedure = {
   putFile: createPutFile(),
   putFileXhr: createPutFileXhr(),
   download: createDownloadMethod(), // 本质还是原来的 get
+  ws: createWebsocket(),
 };
 
 type CreateRouterParam = {

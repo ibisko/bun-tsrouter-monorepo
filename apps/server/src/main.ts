@@ -1,4 +1,5 @@
 import { merge } from 'lodash-es';
+import { websocketHandler } from '@packages/tsrouter/server';
 import { mainAuthRouter, mainWhiteListRouter } from './router/tsrouter';
 export type { AppRouter } from './router/tsrouter';
 export * from '@prisma/generated/enums';
@@ -15,6 +16,7 @@ async function createServer() {
   const server = Bun.serve({
     port: process.env.port,
     routes: merge(mainAuthRouter, mainWhiteListRouter),
+    websocket: websocketHandler,
     // maxRequestBodySize: 1024 ** 2 * 5, // 这里设置成5MB，默认是 128MB
     maxRequestBodySize: 1024 ** 2 * 5000, // 测试
     // hostname: '0.0.0.0',
@@ -25,7 +27,8 @@ async function createServer() {
 
   // 消息控制优雅关闭
   process.on('SIGTERM', async () => {
-    await server.stop();
+    await server.stop(true);
+    process.exit();
   });
 
   // todo 反向代理，需要从 X-Forwarded-For 头部获取真实 IP

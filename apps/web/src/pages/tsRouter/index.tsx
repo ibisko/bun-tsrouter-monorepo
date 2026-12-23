@@ -7,6 +7,7 @@ import { TestModulesTable } from './TestModulesTable';
 import { restApiTest1, restApiTest2 } from './RestApi';
 import { downlaodTest1, downlaodTest2 } from './Download';
 import { TestPutFile1, TestPutFile2 } from './TestPutFile';
+import { wsTest1, wsTest2, wsTest3, wsTest4, wsTest5, wsTest6 } from './TestWS';
 
 // todo 根据接口返回的信息来动态映射dom接口，以便只在后端写就好了
 
@@ -28,6 +29,14 @@ const TsRouterPage = () => {
     setModule('SSE', '连接上就断开', sseTest2);
     setModule('SSE', '响应过程，server发生错误', sseTest3);
     setModule('SSE', '响应过程，突然web中断', sseTest4);
+
+    // websocket
+    setModule('WebSocket', '无参数，连接 + 文本/二进制 echo', wsTest1);
+    setModule('WebSocket', '携带 query 参数，JSON 收发', wsTest2);
+    setModule('WebSocket', '参数校验失败，握手被拒', wsTest3);
+    setModule('WebSocket', '服务端定时推送，推完主动关闭', wsTest4);
+    setModule('WebSocket', '推送中途客户端断开', wsTest5);
+    setModule('WebSocket', '广播：同一房间的连接能收到', wsTest6);
 
     // todo putFile
     setModule('PutFile', '上传文件', TestPutFile1);

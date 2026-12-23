@@ -6,6 +6,7 @@ import { createSseMethod } from './core/sse';
 import { createPutFile, createPutFileXhr } from './core/putFile';
 import { baseFetch, BaseFetchParam } from './core/baseFetch';
 import { toKebabCase } from '@/utils/kebabCase';
+import { createWebsocket } from './core/ws';
 
 // todo formData xhr 流式上传
 // todo post 提交form表单资源，流式上传
@@ -65,6 +66,7 @@ export const createAppRouter = <T>(tsRouter: TsRouter) =>
       putFile: createPutFile(tsRouter),
       putFileXhr: createPutFileXhr(tsRouter),
       download: createDownloadMethod(tsRouter),
+      ws: createWebsocket(tsRouter),
     },
     path => path.map(toKebabCase),
   );

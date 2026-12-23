@@ -8,3 +8,7 @@ allowBuilds:
 packages:
   - 'apps/*'
   - 'packages/*'
+
+permissions:
+  dotenv:
+    skills: false

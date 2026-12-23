@@ -20,7 +20,7 @@ export const baseXMLHttpRequest = (tsRouter: TsRouterClass, { path, method, body
     const headers = new Headers();
     if (tsRouter.setHeaders) await tsRouter.setHeaders(headers);
     if (options.headers) Object.entries(options.headers).map(([key, val]) => headers.set(key, val));
-    headers.entries().forEach(([key, value]) => xhr.setRequestHeader(key, value));
+    headers.forEach((value, key) => xhr.setRequestHeader(key, value));
 
     if (options.onPercent) {
       xhr.upload.addEventListener('progress', event => {
