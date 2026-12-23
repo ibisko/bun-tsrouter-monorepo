@@ -10,12 +10,15 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@codemirror/lang-javascript": "^6.2.5",
+    "@packages/gpt": "workspace:*",
+    "@packages/icons": "workspace:*",
     "@packages/tsrouter": "workspace:*",
     "@packages/ui": "workspace:*",
-    "@packages/icons": "workspace:*",
     "@packages/utils": "workspace:*",
-    "@packages/gpt": "workspace:*",
     "@tanstack/react-router": "^1.163.3",
+    "@uiw/codemirror-theme-vscode": "^4.25.15",
+    "@uiw/react-codemirror": "^4.25.15",
     "react": "^19.2.4",
     "react-dom": "^19.2.4",
     "react-hook-form": "^7.71.2",
