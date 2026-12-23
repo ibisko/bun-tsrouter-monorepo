@@ -13,35 +13,28 @@ export const createAppRoute = (rootRoute: RootRoute) => {
       }
       // 重定向
       if (/^\/app\/?$/.test(ctx.location.pathname)) {
-        throw redirect({ to: '/app/ts-router', replace: true });
+        throw redirect({ to: '/app/components', replace: true });
       }
     },
     notFoundComponent: () => <div>404 not find</div>,
   }).lazy(() => import('@/layouts/app').then(r => r.Route));
 
+  // /app/components 本身没有内容，跳到第一个组件。
+  // sections 里带着全部示例，所以不在文件顶部 import，否则登录页也要把它们一起加载下来
   const componentsRoute = createRoute({
     getParentRoute: () => appRoute,
     path: '/components',
-    staticData: { title: '组件' },
+    async beforeLoad() {
+      const { flatSections } = await import('@/pages/components/sections');
+      throw redirect({ to: '/app/components/$sectionId', params: { sectionId: flatSections[0].id }, replace: true });
+    },
+  });
+
+  // 每个组件一个地址：/app/components/button、/app/components/input ...
+  const componentRoute = createRoute({
+    getParentRoute: () => appRoute,
+    path: '/components/$sectionId',
   }).lazy(() => import('@/pages/components').then(r => r.Route));
 
-  const userRoute = createRoute({
-    getParentRoute: () => appRoute,
-    path: '/user',
-    staticData: { title: '用户' },
-  }).lazy(() => import('@/pages/user').then(r => r.Route));
-
-  const logRoute = createRoute({
-    getParentRoute: () => appRoute,
-    path: '/log',
-    staticData: { title: '日志' },
-  }).lazy(() => import('@/pages/log').then(r => r.Route));
-
-  const tsRouter = createRoute({
-    getParentRoute: () => appRoute,
-    path: '/ts-router',
-    staticData: { title: 'tsRouter测试' },
-  }).lazy(() => import('@/pages/tsRouter').then(r => r.Route));
-
-  return appRoute.addChildren([componentsRoute, userRoute, logRoute, tsRouter]);
+  return appRoute.addChildren([componentsRoute, componentRoute]);
 };
