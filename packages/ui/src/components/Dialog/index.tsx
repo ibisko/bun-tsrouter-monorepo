@@ -10,7 +10,6 @@ type DialogProps = DialogContentProps & {
   ref?: any;
 };
 
-// todo 提供阻止点击背景关闭
 export const Dialog = ({ trigger, open, ref, onChange, ...props }: DialogProps) => {
   const [uncontrolledOpen, setUncontrolledOpen] = useState(open);
   const [closeBeforeAnimate, setCloseBeforeAnimate] = useState(false);

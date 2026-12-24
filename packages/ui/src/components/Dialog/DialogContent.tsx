@@ -9,6 +9,8 @@ export type DialogContentProps = {
   unuseDefaultWrapper?: boolean;
   title?: string;
   children: React.ReactNode;
+  /** 是否禁用点击遮罩关闭 */
+  disableCloseOnMaskClick?: boolean;
 };
 
 type DialogContentInternalProps = DialogContentProps & {
@@ -23,6 +25,7 @@ export const DialogContent = ({
   unuseDefaultWrapper,
   title,
   children,
+  disableCloseOnMaskClick = false,
   closeBeforeAnimate,
   setCloseBeforeAnimate,
   onExited,
@@ -44,7 +47,8 @@ export const DialogContent = ({
       )}
       onClick={e => {
         e.stopPropagation();
-        if (e.target === e.currentTarget) {
+        // 点在遮罩上（没点到里面的弹窗）才关
+        if (!disableCloseOnMaskClick && e.target === e.currentTarget) {
           setCloseBeforeAnimate(true);
         }
       }}
