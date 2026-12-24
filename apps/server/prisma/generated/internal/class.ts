@@ -20,7 +20,7 @@ const config: runtime.GetPrismaClientConfig = {
   "clientVersion": "7.8.0",
   "engineVersion": "3c6e192761c0362d496ed980de936e2f3cebcd3a",
   "activeProvider": "sqlite",
-  "inlineSchema": "enum UserRole {\n  ROOT\n  USER\n}\n\nmodel Users {\n  id         Int       @id @default(autoincrement())\n  created_at DateTime  @default(now())\n  updated_at DateTime  @updatedAt\n  deleted_at DateTime?\n\n  account  String   @unique\n  password String\n  role     UserRole // 角色权限\n}\n\ndatasource db {\n  provider = \"sqlite\"\n}\n\ngenerator client {\n  runtime  = \"bun\"\n  provider = \"prisma-client\"\n  output   = \"../generated\"\n}\n",
+  "inlineSchema": "/**\n * 可添加数据库表定义\n */\n\ndatasource db {\n  provider = \"sqlite\"\n}\n\ngenerator client {\n  runtime  = \"bun\"\n  provider = \"prisma-client\"\n  output   = \"../generated\"\n}\n",
   "runtimeDataModel": {
     "models": {},
     "enums": {},
@@ -32,10 +32,10 @@ const config: runtime.GetPrismaClientConfig = {
   }
 }
 
-config.runtimeDataModel = JSON.parse("{\"models\":{\"Users\":{\"fields\":[{\"name\":\"id\",\"kind\":\"scalar\",\"type\":\"Int\"},{\"name\":\"created_at\",\"kind\":\"scalar\",\"type\":\"DateTime\"},{\"name\":\"updated_at\",\"kind\":\"scalar\",\"type\":\"DateTime\"},{\"name\":\"deleted_at\",\"kind\":\"scalar\",\"type\":\"DateTime\"},{\"name\":\"account\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"password\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"role\",\"kind\":\"enum\",\"type\":\"UserRole\"}],\"dbName\":null}},\"enums\":{},\"types\":{}}")
+config.runtimeDataModel = JSON.parse("{\"models\":{},\"enums\":{},\"types\":{}}")
 config.parameterizationSchema = {
-  strings: JSON.parse("[\"where\",\"Users.findUnique\",\"Users.findUniqueOrThrow\",\"orderBy\",\"cursor\",\"Users.findFirst\",\"Users.findFirstOrThrow\",\"Users.findMany\",\"data\",\"Users.createOne\",\"Users.createMany\",\"Users.createManyAndReturn\",\"Users.updateOne\",\"Users.updateMany\",\"Users.updateManyAndReturn\",\"create\",\"update\",\"Users.upsertOne\",\"Users.deleteOne\",\"Users.deleteMany\",\"having\",\"_count\",\"_avg\",\"_sum\",\"_min\",\"_max\",\"Users.groupBy\",\"Users.aggregate\",\"AND\",\"OR\",\"NOT\",\"id\",\"created_at\",\"updated_at\",\"deleted_at\",\"account\",\"password\",\"UserRole\",\"role\",\"equals\",\"in\",\"notIn\",\"not\",\"lt\",\"lte\",\"gt\",\"gte\",\"contains\",\"startsWith\",\"endsWith\",\"set\",\"increment\",\"decrement\",\"multiply\",\"divide\"]"),
-  graph: "PAsQChwAACwAMB0AAAQAEB4AACwAMB8CAAAAASBAAC4AISFAAC4AISJAAC8AISMBAAAAASQBADAAISYAADEmIgEAAAABACABAAAAAQAgChwAACwAMB0AAAQAEB4AACwAMB8CAC0AISBAAC4AISFAAC4AISJAAC8AISMBADAAISQBADAAISYAADEmIgEiAAAyACADAAAABAAgAwAABQAwBAAAAQAgAwAAAAQAIAMAAAUAMAQAAAEAIAMAAAAEACADAAAFADAEAAABACAHHwIAAAABIEAAAAABIUAAAAABIkAAAAABIwEAAAABJAEAAAABJgAAACYCAQgAAAkAIAcfAgAAAAEgQAAAAAEhQAAAAAEiQAAAAAEjAQAAAAEkAQAAAAEmAAAAJgIBCAAACwAwAQgAAAsAMAcfAgA8ACEgQAA4ACEhQAA4ACEiQAA5ACEjAQA6ACEkAQA6ACEmAAA7JiICAAAAAQAgCAAADgAgBx8CADwAISBAADgAISFAADgAISJAADkAISMBADoAISQBADoAISYAADsmIgIAAAAEACAIAAAQACACAAAABAAgCAAAEAAgAwAAAAEAIA8AAAkAIBAAAA4AIAEAAAABACABAAAABAAgBhUAADMAIBYAADQAIBcAADcAIBgAADYAIBkAADUAICIAADIAIAocAAAaADAdAAAXABAeAAAaADAfAgAbACEgQAAcACEhQAAcACEiQAAdACEjAQAeACEkAQAeACEmAAAfJiIDAAAABAAgAwAAFgAwFAAAFwAgAwAAAAQAIAMAAAUAMAQAAAEAIAocAAAaADAdAAAXABAeAAAaADAfAgAbACEgQAAcACEhQAAcACEiQAAdACEjAQAeACEkAQAeACEmAAAfJiINFQAAIQAgFgAAKwAgFwAAIQAgGAAAIQAgGQAAIQAgJwIAAAABKAIAAAAEKQIAAAAEKgIAKgAhKwIAAAABLAIAAAABLQIAAAABLgIAAAABCxUAACEAIBgAACkAIBkAACkAICdAAAAAAShAAAAABClAAAAABCpAACgAIStAAAAAASxAAAAAAS1AAAAAAS5AAAAAAQsVAAAmACAYAAAnACAZAAAnACAnQAAAAAEoQAAAAAUpQAAAAAUqQAAlACErQAAAAAEsQAAAAAEtQAAAAAEuQAAAAAEOFQAAIQAgGAAAJAAgGQAAJAAgJwEAAAABKAEAAAAEKQEAAAAEKgEAIwAhKwEAAAABLAEAAAABLQEAAAABLgEAAAABLwEAAAABMAEAAAABMQEAAAABBxUAACEAIBgAACIAIBkAACIAICcAAAAmAigAAAAmCCkAAAAmCCoAACAmIgcVAAAhACAYAAAiACAZAAAiACAnAAAAJgIoAAAAJggpAAAAJggqAAAgJiIIJwIAAAABKAIAAAAEKQIAAAAEKgIAIQAhKwIAAAABLAIAAAABLQIAAAABLgIAAAABBCcAAAAmAigAAAAmCCkAAAAmCCoAACImIg4VAAAhACAYAAAkACAZAAAkACAnAQAAAAEoAQAAAAQpAQAAAAQqAQAjACErAQAAAAEsAQAAAAEtAQAAAAEuAQAAAAEvAQAAAAEwAQAAAAExAQAAAAELJwEAAAABKAEAAAAEKQEAAAAEKgEAJAAhKwEAAAABLAEAAAABLQEAAAABLgEAAAABLwEAAAABMAEAAAABMQEAAAABCxUAACYAIBgAACcAIBkAACcAICdAAAAAAShAAAAABSlAAAAABSpAACUAIStAAAAAASxAAAAAAS1AAAAAAS5AAAAAAQgnAgAAAAEoAgAAAAUpAgAAAAUqAgAmACErAgAAAAEsAgAAAAEtAgAAAAEuAgAAAAEIJ0AAAAABKEAAAAAFKUAAAAAFKkAAJwAhK0AAAAABLEAAAAABLUAAAAABLkAAAAABCxUAACEAIBgAACkAIBkAACkAICdAAAAAAShAAAAABClAAAAABCpAACgAIStAAAAAASxAAAAAAS1AAAAAAS5AAAAAAQgnQAAAAAEoQAAAAAQpQAAAAAQqQAApACErQAAAAAEsQAAAAAEtQAAAAAEuQAAAAAENFQAAIQAgFgAAKwAgFwAAIQAgGAAAIQAgGQAAIQAgJwIAAAABKAIAAAAEKQIAAAAEKgIAKgAhKwIAAAABLAIAAAABLQIAAAABLgIAAAABCCcIAAAAASgIAAAABCkIAAAABCoIACsAISsIAAAAASwIAAAAAS0IAAAAAS4IAAAAAQocAAAsADAdAAAEABAeAAAsADAfAgAtACEgQAAuACEhQAAuACEiQAAvACEjAQAwACEkAQAwACEmAAAxJiIIJwIAAAABKAIAAAAEKQIAAAAEKgIAIQAhKwIAAAABLAIAAAABLQIAAAABLgIAAAABCCdAAAAAAShAAAAABClAAAAABCpAACkAIStAAAAAASxAAAAAAS1AAAAAAS5AAAAAAQgnQAAAAAEoQAAAAAUpQAAAAAUqQAAnACErQAAAAAEsQAAAAAEtQAAAAAEuQAAAAAELJwEAAAABKAEAAAAEKQEAAAAEKgEAJAAhKwEAAAABLAEAAAABLQEAAAABLgEAAAABLwEAAAABMAEAAAABMQEAAAABBCcAAAAmAigAAAAmCCkAAAAmCCoAACImIgAAAAAAAAEyQAAAAAEBMkAAAAABATIBAAAAAQEyAAAAJgIFMgIAAAABMwIAAAABNAIAAAABNQIAAAABNgIAAAABAAAAAAUVAAYWAAcXAAgYAAkZAAoAAAAAAAUVAAYWAAcXAAgYAAkZAAoBAgECAwEFBgEGBwEHCAEJCgEKDAILDQMMDwENEQIOEgQREwESFAETFQIaGAUbGQs"
+  strings: JSON.parse("[]"),
+  graph: "AAAA"
 }
 
 async function decodeBase64AsWasm(wasmBase64: string): Promise<WebAssembly.Module> {
@@ -71,7 +71,7 @@ export interface PrismaClientConstructor {
    *   adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL })
    * })
    * // Fetch zero or more Users
-   * const users = await prisma.users.findMany()
+   * const users = await prisma.user.findMany()
    * ```
    * 
    * Read more in our [docs](https://pris.ly/d/client).
@@ -95,7 +95,7 @@ export interface PrismaClientConstructor {
  *   adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL })
  * })
  * // Fetch zero or more Users
- * const users = await prisma.users.findMany()
+ * const users = await prisma.user.findMany()
  * ```
  * 
  * Read more in our [docs](https://pris.ly/d/client).
@@ -188,15 +188,7 @@ export interface PrismaClient<
     extArgs: ExtArgs
   }>>
 
-      /**
-   * `prisma.users`: Exposes CRUD operations for the **Users** model.
-    * Example usage:
-    * ```ts
-    * // Fetch zero or more Users
-    * const users = await prisma.users.findMany()
-    * ```
-    */
-  get users(): Prisma.UsersDelegate<ExtArgs, { omit: OmitOpts }>;
+    
 }
 
 export function getPrismaClientClass(): PrismaClientConstructor {
