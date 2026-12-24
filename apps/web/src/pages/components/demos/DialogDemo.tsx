@@ -19,6 +19,7 @@ export const DialogDemo = () => {
         <Button variant="secondary" onClick={() => setOpen(true)}>
           外部按钮打开
         </Button>
+
         <Dialog title="受控对话框" trigger={<Button variant="outline">trigger 打开</Button>} open={open} onChange={setOpen}>
           <div className="text-sm">open 和 onChange 由外部控制。</div>
           <Button size="sm" onClick={() => setOpen(false)}>

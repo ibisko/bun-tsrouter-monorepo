@@ -4,7 +4,7 @@ import { DemoBlock } from '../showcase';
 
 export const TooltipDemo = () => (
   <div className="flex flex-col gap-4">
-    <DemoBlock title="side" className="gap-6">
+    <DemoBlock title="side" className="">
       {/* 鼠标移入显示、移出消失，自带箭头；side 控制方向。children 要是能接收 ref 的 DOM 元素或组件 */}
       <Tooltip title="side 是 top" side="top">
         <Button variant="outline">top</Button>

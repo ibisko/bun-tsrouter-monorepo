@@ -11,6 +11,7 @@
   },
   "dependencies": {
     "@codemirror/lang-javascript": "^6.2.5",
+    "@codemirror/lang-json": "^6.0.2",
     "@codemirror/language": "^6.13.1",
     "@lezer/highlight": "^1.2.5",
     "@packages/gpt": "workspace:*",

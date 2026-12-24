@@ -14,7 +14,7 @@ export const AppLayout = ({ children }: { children: ReactNode }) => {
 
   return (
     // 窄屏上下排（导航在上），宽屏左右排
-    <div className="flex h-screen flex-col overflow-hidden bg-background lg:flex-row">
+    <div className="flex h-screen flex-col overflow-hidden bg-background lg:flex-row font-LXGWWenKaiMono">
       <ShowcaseNav groups={sectionGroups} />
 
       <div ref={panelRef} className="relative min-h-0 min-w-0 flex-1 overflow-y-auto overflow-x-hidden">

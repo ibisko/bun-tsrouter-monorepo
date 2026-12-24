@@ -75,11 +75,10 @@ export const DemoBlock = ({ title, children, className }: DemoBlockProps) => {
 
 /** 一个组件的一页：标题、说明、示例 */
 export const ComponentSection = ({ title, description, Demo, code }: Section) => (
-  <section className="flex flex-col gap-3 max-w-3xl">
-    {/* wrap-anywhere 是给 TableFetchWaterfallGallery 这种很长的标识符兜底，放不下时才从中间断开 */}
+  <section className="flex flex-col gap-3 w-full max-w-3xl xl:w-3xl">
     <div className="min-w-0">
-      <h1 className="text-2xl font-black wrap-anywhere">{title}</h1>
-      {description && <p className="mt-1 wrap-anywhere text-sm text-muted-foreground">{description}</p>}
+      <h1 className="text-2xl font-mono font-black wrap-anywhere">{title}</h1>
+      {description && <p className="mt-2 wrap-anywhere">{description}</p>}
     </div>
 
     <Card>

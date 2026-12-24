@@ -50,7 +50,14 @@ import { TooltipDemo } from './demos/TooltipDemo';
 import tooltipCode from './demos/TooltipDemo.tsx?raw';
 import { TsRouterConnectionDemo } from './demos/TsRouterConnectionDemo';
 import tsRouterConnectionCode from './demos/TsRouterConnectionDemo.tsx?raw';
+import { TsRouterBasicDemo } from './demos/TsRouterBasicDemo';
+import { TsRouterDownloadDemo } from './demos/TsRouterDownloadDemo';
 import { TsRouterOptionsDemo } from './demos/TsRouterOptionsDemo';
+import { TsRouterPostFormDataDemo } from './demos/TsRouterPostFormDataDemo';
+import { TsRouterPutFileDemo } from './demos/TsRouterPutFileDemo';
+import { TsRouterPutFileXhrDemo } from './demos/TsRouterPutFileXhrDemo';
+import { TsRouterSseDemo } from './demos/TsRouterSseDemo';
+import { TsRouterWsDemo } from './demos/TsRouterWsDemo';
 import { UseContainerFullScreenDemo } from './demos/UseContainerFullScreenDemo';
 import { UseDebounceDemo } from './demos/UseDebounceDemo';
 import { UseDelayedHoverDemo } from './demos/UseDelayedHoverDemo';
@@ -68,6 +75,108 @@ import waterfallGalleryCode from './demos/WaterfallGalleryDemo.tsx?raw';
 // 每个示例是一个文件：Demo 是实际渲染的组件，code 是同一份文件的源码（?raw），示例里每个带 title 的 DemoBlock 摆的就是它自己写的那几行，和跑着的不会不一致。
 // 关键代码不在 JSX 里的示例（Hook、cn 这些）不传 code，代码手写在示例文件里
 export const sectionGroups: SectionGroup[] = [
+  {
+    title: 'TsRouter',
+    sections: [
+      {
+        id: 'tsrouter-basic',
+        title: '基本使用',
+        description:
+          '后端改了接口，前端的类型自动同步。后端定义接口、挂到 Bun.server、导出 AppRouter 类型，构建时生成给前端；前端拿它创建 Api，直接调用，参数和返回值都有类型。需要后端在跑。',
+        Demo: TsRouterBasicDemo,
+      },
+      {
+        id: 'tsrouter-sse',
+        title: 'sse',
+        description:
+          '服务端推送：后端用 write 一条条发，前端拿到一个监听函数，每来一条回调一次。参数的类型同样从后端来；event.data 是字符串，要自己 parse。需要后端在跑。',
+        Demo: TsRouterSseDemo,
+      },
+      {
+        id: 'tsrouter-post-form-data',
+        title: 'postFormData',
+        description: '用 FormData 上传：后端收到的就是 FormData，自己取字段，返回值的类型从后端来。需要后端在跑。',
+        Demo: TsRouterPostFormDataDemo,
+      },
+      {
+        id: 'tsrouter-put-file',
+        title: 'putFile',
+        description: '直接上传文件：请求体就是文件本身，文件名走请求头。需要后端在跑。',
+        Demo: TsRouterPutFileDemo,
+      },
+      {
+        id: 'tsrouter-put-file-xhr',
+        title: 'putFileXhr',
+        description: '和 putFile 是同一个接口，只是前端改用 XMLHttpRequest 发，所以有上传进度。需要后端在跑。',
+        Demo: TsRouterPutFileXhrDemo,
+      },
+      {
+        id: 'tsrouter-download',
+        title: 'download',
+        description: '下载文件：返回原始的 Response，body 是文件流，怎么用自己决定。需要后端在跑。',
+        Demo: TsRouterDownloadDemo,
+      },
+      {
+        id: 'tsrouter-ws',
+        title: 'ws',
+        description: 'WebSocket：返回的就是原生 WebSocket，收发都用它自己的 API。需要后端在跑。',
+        Demo: TsRouterWsDemo,
+      },
+      {
+        id: 'connection-test',
+        title: '连接测试',
+        description: '检测前端能不能连上后端：REST、SSE、WebSocket 各连一次，需要后端在跑。tsrouter 其余的测试在 server 的 *.test.ts 里。',
+        Demo: TsRouterConnectionDemo,
+        code: tsRouterConnectionCode,
+      },
+      {
+        id: 'tsrouter-options',
+        title: 'TsRouter 参数配置',
+        description:
+          'api/index.ts 里 new TsRouter 只用了 baseUrl 和 prefix，这里把其余四个参数逐个过一遍：超时、公共请求头、401 时刷新凭证、出错回调。每个参数下面是关键写法，可以直接试。它们只管 HTTP 请求，WebSocket 用不上。需要后端在跑。',
+        Demo: TsRouterOptionsDemo,
+      },
+    ],
+  },
+  {
+    title: '数据展示',
+    sections: [
+      {
+        id: 'table',
+        title: 'Table',
+        description: '表格。columns 描述每一列（tilte 是列名），fixed 加 stickyOffset 可以把列固定在左侧或右侧。',
+        Demo: TableDemo,
+        code: tableCode,
+      },
+      {
+        id: 'pagination',
+        title: 'Pagination',
+        description: '上一页 / 下一页分页。用 skip（已经跳过的条数）而不是页码，当前页和总页数组件内部计算。',
+        Demo: PaginationDemo,
+        code: paginationCode,
+      },
+      {
+        id: 'descriptions',
+        title: 'Descriptions',
+        description: '键值对列表，data 的每一项是一个 { title, value }，value 可以是 ReactNode。',
+        Demo: DescriptionsDemo,
+        code: descriptionsCode,
+      },
+      {
+        id: 'waterfall-gallery',
+        title: 'WaterfallGallery',
+        description: '瀑布流虚拟列表，只渲染可视区域内的项。data 的每一项要有 key（默认是 id），高度由子项自己决定。',
+        Demo: WaterfallGalleryDemo,
+        code: waterfallGalleryCode,
+      },
+      {
+        id: 'table-fetch-waterfall-gallery',
+        title: 'TableFetchWaterfallGallery',
+        description: '带分页请求的瀑布流：api 收到 { skip, take } 并返回 TableResponse，滚到底部自动加载下一页。',
+        Demo: TableFetchWaterfallGalleryDemo,
+      },
+    ],
+  },
   {
     title: '基础',
     sections: [
@@ -185,45 +294,6 @@ export const sectionGroups: SectionGroup[] = [
     ],
   },
   {
-    title: '数据展示',
-    sections: [
-      {
-        id: 'table',
-        title: 'Table',
-        description: '表格。columns 描述每一列（tilte 是列名），fixed 加 stickyOffset 可以把列固定在左侧或右侧。',
-        Demo: TableDemo,
-        code: tableCode,
-      },
-      {
-        id: 'pagination',
-        title: 'Pagination',
-        description: '上一页 / 下一页分页。用 skip（已经跳过的条数）而不是页码，当前页和总页数组件内部计算。',
-        Demo: PaginationDemo,
-        code: paginationCode,
-      },
-      {
-        id: 'descriptions',
-        title: 'Descriptions',
-        description: '键值对列表，data 的每一项是一个 { title, value }，value 可以是 ReactNode。',
-        Demo: DescriptionsDemo,
-        code: descriptionsCode,
-      },
-      {
-        id: 'waterfall-gallery',
-        title: 'WaterfallGallery',
-        description: '瀑布流虚拟列表，只渲染可视区域内的项。data 的每一项要有 key（默认是 id），高度由子项自己决定。',
-        Demo: WaterfallGalleryDemo,
-        code: waterfallGalleryCode,
-      },
-      {
-        id: 'table-fetch-waterfall-gallery',
-        title: 'TableFetchWaterfallGallery',
-        description: '带分页请求的瀑布流：api 收到 { skip, take } 并返回 TableResponse，滚到底部自动加载下一页。',
-        Demo: TableFetchWaterfallGalleryDemo,
-      },
-    ],
-  },
-  {
     title: '浮层',
     sections: [
       {
@@ -261,11 +331,6 @@ export const sectionGroups: SectionGroup[] = [
         Demo: ContextMenuDemo,
         code: contextMenuCode,
       },
-    ],
-  },
-  {
-    title: '反馈',
-    sections: [
       {
         id: 'loading-div',
         title: 'LoadingDiv',
@@ -354,25 +419,6 @@ export const sectionGroups: SectionGroup[] = [
         title: 'cn',
         description: 'clsx + tailwind-merge：条件拼接类名，并去掉互相冲突的 Tailwind 类（靠后的生效）。',
         Demo: CnDemo,
-      },
-    ],
-  },
-  {
-    title: 'TsRouter',
-    sections: [
-      {
-        id: 'connection-test',
-        title: '连接测试',
-        description: '检测前端能不能连上后端：REST、SSE、WebSocket 各连一次，需要后端在跑。tsrouter 其余的测试在 server 的 *.test.ts 里。',
-        Demo: TsRouterConnectionDemo,
-        code: tsRouterConnectionCode,
-      },
-      {
-        id: 'tsrouter-options',
-        title: 'TsRouter 参数配置',
-        description:
-          'api/index.ts 里 new TsRouter 只用了 baseUrl 和 prefix，这里把其余四个参数逐个过一遍：超时、公共请求头、401 时刷新凭证、出错回调。每个参数下面是关键写法，可以直接试。它们只管 HTTP 请求，WebSocket 用不上。需要后端在跑。',
-        Demo: TsRouterOptionsDemo,
       },
     ],
   },
