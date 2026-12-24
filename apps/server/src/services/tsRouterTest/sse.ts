@@ -8,12 +8,12 @@ const counterSchema = z.object({
 });
 
 /** 连续推 5 条，startCount 逐条加 1 */
-export const counter = async ({ startCount, name }: z.output<typeof counterSchema>, { write }: SseServiceOptional) => {
+export const counter = procedure.sse(counterSchema, async ({ startCount, name }, { write }) => {
   for (let i = 0; i < 5; i++) {
     await write({ startCount, name });
     startCount++;
   }
-};
+});
 
 /** 推 1 条后等 1 秒再抛异常：client 会先收到这条消息，再收到一条 SERVICE_ERROR 事件 */
 export const fail = async ({ write }: SseServiceOptional) => {
@@ -23,6 +23,6 @@ export const fail = async ({ write }: SseServiceOptional) => {
 };
 
 export const sseRouter = {
-  counter: procedure.sse(counterSchema, counter),
+  counter,
   fail: procedure.sse(fail),
 };

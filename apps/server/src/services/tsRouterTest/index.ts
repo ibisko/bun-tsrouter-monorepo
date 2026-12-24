@@ -1,10 +1,11 @@
 import { restRouter } from './rest';
 import { clientOptionsRouter } from './clientOptions';
 import { postFormDataRouter } from './postFormData';
-import { putFileRouter } from './putFile';
+import { putFileRouter, putFileXhrRouter } from './putFile';
 import { downloadRouter } from './download';
 import { sseRouter } from './sse';
 import { wsRouter } from './ws';
+import { firstExampleRouter } from './firstExample';
 
 /**
  * 专门用来测试 tsrouter 的接口，挂在 /api/test/tsRouter 下
@@ -15,9 +16,12 @@ export const tsRouterTestRouter = {
   rest: restRouter,
   postFormData: postFormDataRouter,
   putFile: putFileRouter,
+  putFileXhr: putFileXhrRouter,
   download: downloadRouter,
   sse: sseRouter,
   ws: wsRouter,
   // 配合前端「TsRouter 参数配置」示例用的接口
   clientOptions: clientOptionsRouter,
+  // 配合前端「基本使用」示例用的接口
+  firstExample: firstExampleRouter,
 };

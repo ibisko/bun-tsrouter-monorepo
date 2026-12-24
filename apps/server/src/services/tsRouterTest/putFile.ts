@@ -6,8 +6,14 @@ export const saveFile = async (stream: ReadableStream<Uint8Array>, ctx: Context)
   const fileName = ctx.headers.get('X-FileName');
   if (!fileName) throw new ServiceError({ message: 'no fileName' });
   await saveTmpFile(fileName, stream);
+  return { fileName };
 };
 
 export const putFileRouter = {
   saveFile: procedure.putFile(saveFile),
+};
+
+// 和 putFile 是同一个处理函数，区别只在 client：putFileXhr 用 XMLHttpRequest 发，有上传进度
+export const putFileXhrRouter = {
+  saveFile: procedure.putFileXhr(saveFile),
 };

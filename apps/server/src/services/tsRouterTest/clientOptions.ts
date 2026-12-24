@@ -7,10 +7,10 @@ const delaySchema = z.object({
 });
 
 /** 等 ms 毫秒再响应，用来看 client 的 timeout */
-export const delay = async ({ ms }: z.output<typeof delaySchema>) => {
+export const delay = procedure.get(delaySchema, async ({ ms }) => {
   await sleep(ms);
   return { waited: ms };
-};
+});
 
 /** 把收到的自定义请求头（x- 开头的）原样返回，用来看 setHeaders 设的有没有带上 */
 export const echoHeaders = ({ headers }: Context) => Object.fromEntries([...headers].filter(([key]) => key.startsWith('x-')));
@@ -41,7 +41,7 @@ export const needToken = ({ headers }: Context) => {
 };
 
 export const clientOptionsRouter = {
-  delay: procedure.get(delaySchema, delay),
+  delay,
   echoHeaders: procedure.get(echoHeaders),
   issueToken: procedure.get(issueToken),
   needToken: procedure.get(needToken),
