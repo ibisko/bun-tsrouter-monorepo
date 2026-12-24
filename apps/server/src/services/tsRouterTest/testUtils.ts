@@ -4,13 +4,14 @@ import { createLogger, createRouter, websocketHandler, type ReplaceSpecificLeaf 
 import { corsMiddleware, optionsService } from '@/middlewares/cors';
 import { tsRouterTestRouter } from './index';
 
-// 和线上的白名单路由同样的挂法：/api/test/tsRouter/...
+// 和线上的路由同样的挂法：/api/test/tsRouter/...
 const routerTree = { test: { tsRouter: tsRouterTestRouter } };
-type TestRouter = ReplaceSpecificLeaf<typeof routerTree>;
+export type TestRouter = ReplaceSpecificLeaf<typeof routerTree>;
 
 /**
  * 起一个只挂了测试接口的服务（随机端口），再用真实的 client 连它，所以 client 和 server 是一起测的
- * 不经过 main.ts：那样要把数据库、登录相关的东西都拉起来，跟这里要测的东西无关
+ * 不经过 main.ts：那样要把线上路由、日志这些都拉起来，跟这里要测的东西无关
+ * 返回的 url 用来给用例里自己建的 client 连
  */
 export const startTestServer = () => {
   // 用例里会故意触发各种错误，日志全部关掉，免得刷屏
@@ -21,7 +22,7 @@ export const startTestServer = () => {
   const server = Bun.serve({ port: 0, routes, websocket: websocketHandler });
   const api = createAppRouter<TestRouter>(new TsRouter({ baseUrl: server.url.href, prefix: '/api' }));
 
-  return { api, stop: () => server.stop(true) };
+  return { api, url: server.url.href, stop: () => server.stop(true) };
 };
 
 export type TestServer = ReturnType<typeof startTestServer>;

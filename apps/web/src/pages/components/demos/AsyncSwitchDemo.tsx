@@ -1,6 +1,7 @@
 import { AsyncSwitch } from '@packages/ui';
 import { useState } from 'react';
 import { toast } from 'sonner';
+import { DemoBlock } from '../showcase';
 
 const sleep = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
 
@@ -11,9 +12,9 @@ export const AsyncSwitchDemo = () => {
   const [willFail, setWillFail] = useState(true);
 
   return (
-    <div className="flex flex-col gap-4 text-sm">
-      {/* onCheck 请求期间开关是禁用的；它不会自己改 value，请求成功后由调用方更新 */}
-      <label className="flex items-center gap-2">
+    <div className="flex flex-col gap-4">
+      <DemoBlock title="onCheck" className="flex-col items-start gap-3">
+        {/* onCheck 请求期间开关是禁用的；它不会自己改 value，请求成功后由调用方更新 */}
         <AsyncSwitch
           value={enabled}
           onCheck={async checked => {
@@ -21,10 +22,10 @@ export const AsyncSwitchDemo = () => {
             setEnabled(checked);
           }}
         />
-        请求成功后才更新 value
-      </label>
+      </DemoBlock>
 
-      <label className="flex items-center gap-2">
+      <DemoBlock title="onError" className="flex-col items-start gap-3">
+        {/* onCheck 抛错：value 不变，错误交给 onError（这个开关第一次会失败） */}
         <AsyncSwitch
           value={notified}
           onCheck={async checked => {
@@ -37,8 +38,7 @@ export const AsyncSwitchDemo = () => {
           }}
           onError={error => toast.error((error as Error).message)}
         />
-        onCheck 抛错：value 不变，错误交给 onError（这个开关第一次会失败）
-      </label>
+      </DemoBlock>
     </div>
   );
 };

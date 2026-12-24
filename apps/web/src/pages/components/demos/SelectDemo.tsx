@@ -1,8 +1,7 @@
-import { MdiLocal, MdiWeb } from '@packages/icons';
+import { MdiWeb } from '@packages/icons';
 import { Select } from '@packages/ui';
 import { useState } from 'react';
-
-const fruits = ['apple', 'banana', 'blueberry', 'grapes', 'pineapple'];
+import { DemoBlock } from '../showcase';
 
 export const SelectDemo = () => {
   // 点右侧的 × 清空时，onChange 收到的是 undefined
@@ -10,37 +9,40 @@ export const SelectDemo = () => {
   const [scope, setScope] = useState('web');
 
   return (
-    <div className="grid max-w-xl gap-4 sm:grid-cols-2">
-      <Select className="w-full" placeholder="Select a fruit" value={fruit} onChange={setFruit} options={fruits.map(item => ({ label: item, value: item }))} />
-      {/* label 可以是 ReactNode */}
-      <Select
-        className="w-full"
-        value={scope}
-        onChange={setScope}
-        options={[
-          {
-            label: (
-              <span className="flex items-center gap-2">
-                <MdiWeb className="size-4" />
-                网页
-              </span>
-            ),
-            value: 'web',
-          },
-          {
-            label: (
-              <span className="flex items-center gap-2">
-                <MdiLocal className="size-4" />
-                本地
-              </span>
-            ),
-            value: 'local',
-          },
-        ]}
-      />
-      <div className="text-sm text-muted-foreground sm:col-span-2">
-        当前选择：{fruit ?? '未选择'} / {scope}
-      </div>
+    <div className="flex flex-col gap-4">
+      <DemoBlock title="基础用法" className="flex-col items-stretch">
+        {/* options 是 { label, value } 数组。没选中时显示 placeholder；点右侧的 × 清空时，onChange 收到 undefined */}
+        <Select
+          placeholder="Select a fruit"
+          value={fruit}
+          onChange={setFruit}
+          options={[
+            { label: 'apple', value: 'apple' },
+            { label: 'banana', value: 'banana' },
+            { label: 'pineapple', value: 'pineapple' },
+          ]}
+        />
+      </DemoBlock>
+
+      <DemoBlock title="label" className="flex-col items-stretch">
+        {/* label 可以是 ReactNode */}
+        <Select
+          value={scope}
+          onChange={setScope}
+          options={[
+            { label: '本地', value: 'local' },
+            {
+              label: (
+                <span className="flex items-center gap-2">
+                  <MdiWeb className="size-4" />
+                  网页
+                </span>
+              ),
+              value: 'web',
+            },
+          ]}
+        />
+      </DemoBlock>
     </div>
   );
 };

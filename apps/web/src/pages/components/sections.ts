@@ -6,7 +6,6 @@ import buttonCode from './demos/ButtonDemo.tsx?raw';
 import { CardDemo } from './demos/CardDemo';
 import cardCode from './demos/CardDemo.tsx?raw';
 import { CnDemo } from './demos/CnDemo';
-import cnCode from './demos/CnDemo.tsx?raw';
 import { CodeDemo } from './demos/CodeDemo';
 import codeCode from './demos/CodeDemo.tsx?raw';
 import { CollapseDemo } from './demos/CollapseDemo';
@@ -20,7 +19,6 @@ import descriptionsCode from './demos/DescriptionsDemo.tsx?raw';
 import { DialogDemo } from './demos/DialogDemo';
 import dialogCode from './demos/DialogDemo.tsx?raw';
 import { FormDemo } from './demos/FormDemo';
-import formCode from './demos/FormDemo.tsx?raw';
 import { HRDemo } from './demos/HRDemo';
 import hrCode from './demos/HRDemo.tsx?raw';
 import { InputDemo } from './demos/InputDemo';
@@ -46,39 +44,29 @@ import switchSliderCode from './demos/SwitchSliderDemo.tsx?raw';
 import { TableDemo } from './demos/TableDemo';
 import tableCode from './demos/TableDemo.tsx?raw';
 import { TableFetchWaterfallGalleryDemo } from './demos/TableFetchWaterfallGalleryDemo';
-import tableFetchWaterfallGalleryCode from './demos/TableFetchWaterfallGalleryDemo.tsx?raw';
 import { TextareaDemo } from './demos/TextareaDemo';
 import textareaCode from './demos/TextareaDemo.tsx?raw';
 import { TooltipDemo } from './demos/TooltipDemo';
 import tooltipCode from './demos/TooltipDemo.tsx?raw';
 import { TsRouterConnectionDemo } from './demos/TsRouterConnectionDemo';
 import tsRouterConnectionCode from './demos/TsRouterConnectionDemo.tsx?raw';
+import { TsRouterOptionsDemo } from './demos/TsRouterOptionsDemo';
 import { UseContainerFullScreenDemo } from './demos/UseContainerFullScreenDemo';
-import useContainerFullScreenCode from './demos/UseContainerFullScreenDemo.tsx?raw';
 import { UseDebounceDemo } from './demos/UseDebounceDemo';
-import useDebounceCode from './demos/UseDebounceDemo.tsx?raw';
 import { UseDelayedHoverDemo } from './demos/UseDelayedHoverDemo';
-import useDelayedHoverCode from './demos/UseDelayedHoverDemo.tsx?raw';
 import { UseInitialDemo } from './demos/UseInitialDemo';
-import useInitialCode from './demos/UseInitialDemo.tsx?raw';
 import { UseIntersectionObserverDemo } from './demos/UseIntersectionObserverDemo';
-import useIntersectionObserverCode from './demos/UseIntersectionObserverDemo.tsx?raw';
 import { UseLocalStorageStateDemo } from './demos/UseLocalStorageStateDemo';
-import useLocalStorageStateCode from './demos/UseLocalStorageStateDemo.tsx?raw';
 import { UseMergedRefsDemo } from './demos/UseMergedRefsDemo';
-import useMergedRefsCode from './demos/UseMergedRefsDemo.tsx?raw';
 import { UseRafDemo } from './demos/UseRafDemo';
-import useRafCode from './demos/UseRafDemo.tsx?raw';
 import { UseReachBottomDemo } from './demos/UseReachBottomDemo';
-import useReachBottomCode from './demos/UseReachBottomDemo.tsx?raw';
 import { UseResizeObserverDemo } from './demos/UseResizeObserverDemo';
-import useResizeObserverCode from './demos/UseResizeObserverDemo.tsx?raw';
 import { UseThrottleDemo } from './demos/UseThrottleDemo';
-import useThrottleCode from './demos/UseThrottleDemo.tsx?raw';
 import { WaterfallGalleryDemo } from './demos/WaterfallGalleryDemo';
 import waterfallGalleryCode from './demos/WaterfallGalleryDemo.tsx?raw';
 
-// 每个示例是一个文件：Demo 是实际渲染的组件，code 是同一份文件的源码（?raw），页面里展示的代码和跑着的代码不会不一致
+// 每个示例是一个文件：Demo 是实际渲染的组件，code 是同一份文件的源码（?raw），示例里每个带 title 的 DemoBlock 摆的就是它自己写的那几行，和跑着的不会不一致。
+// 关键代码不在 JSX 里的示例（Hook、cn 这些）不传 code，代码手写在示例文件里
 export const sectionGroups: SectionGroup[] = [
   {
     title: '基础',
@@ -147,7 +135,8 @@ export const sectionGroups: SectionGroup[] = [
       {
         id: 'textarea',
         title: 'Textarea',
-        description: '高度跟着内容自动增长的文本域：rows 是初始行数，maxRows 是最多长到几行。高度是跟着 value 算的，要受控使用（传 value）才会增长。输入用 onTextChange 读取，输入法组合结束时才触发。',
+        description:
+          '高度跟着内容自动增长的文本域：rows 是初始行数，maxRows 是最多长到几行。高度是跟着 value 算的，要受控使用（传 value）才会增长。输入用 onTextChange 读取，输入法组合结束时才触发。',
         Demo: TextareaDemo,
         code: textareaCode,
       },
@@ -161,7 +150,8 @@ export const sectionGroups: SectionGroup[] = [
       {
         id: 'multi-select',
         title: 'MultiSelect',
-        description: '多选下拉，选中的项以标签展示，点标签上的 × 可以单个移除。options 可以平铺也可以分组（groupName + children）；分组只是组织数据，列表里不显示组名。',
+        description:
+          '多选下拉，选中的项以标签展示，点标签上的 × 可以单个移除。options 可以平铺也可以分组（groupName + children）；分组只是组织数据，列表里不显示组名。',
         Demo: MultiSelectDemo,
         code: multiSelectCode,
       },
@@ -191,7 +181,6 @@ export const sectionGroups: SectionGroup[] = [
         title: 'Form',
         description: '和 react-hook-form 配套的表单项：传 name 和 control，rules 写校验规则，出错时在下方显示错误文案。',
         Demo: FormDemo,
-        code: formCode,
       },
     ],
   },
@@ -231,7 +220,6 @@ export const sectionGroups: SectionGroup[] = [
         title: 'TableFetchWaterfallGallery',
         description: '带分页请求的瀑布流：api 收到 { skip, take } 并返回 TableResponse，滚到底部自动加载下一页。',
         Demo: TableFetchWaterfallGalleryDemo,
-        code: tableFetchWaterfallGalleryCode,
       },
     ],
   },
@@ -295,77 +283,66 @@ export const sectionGroups: SectionGroup[] = [
         title: 'useDebounce',
         description: '防抖：停止调用一段时间后才执行，回调用的是最新一次渲染的闭包。',
         Demo: UseDebounceDemo,
-        code: useDebounceCode,
       },
       {
         id: 'use-throttle',
         title: 'useThrottle',
         description: '节流：一段时间内最多执行一次，默认开头和结尾各触发一次。',
         Demo: UseThrottleDemo,
-        code: useThrottleCode,
       },
       {
         id: 'use-raf',
         title: 'useRaf',
         description: '把回调合并到下一帧执行，同一帧内调用多次只执行一次。',
         Demo: UseRafDemo,
-        code: useRafCode,
       },
       {
         id: 'use-intersection-observer',
         title: 'useIntersectionObserver',
         description: '观察元素是否进入视口，返回 ref 和 isIntersecting。',
         Demo: UseIntersectionObserverDemo,
-        code: useIntersectionObserverCode,
       },
       {
         id: 'use-resize-observer',
         title: 'useResizeObserver',
         description: '监听元素尺寸变化。只在挂载时观察一次，ref 对应的元素在挂载时就要存在。',
         Demo: UseResizeObserverDemo,
-        code: useResizeObserverCode,
       },
       {
         id: 'use-reach-bottom',
         title: 'useReachBottom',
         description: '触底加载：把 reachBottomRef 放在滚动区的末尾，它进入视口时触发 onReachBottom。',
         Demo: UseReachBottomDemo,
-        code: useReachBottomCode,
       },
       {
         id: 'use-local-storage-state',
         title: 'useLocalStorageState',
         description: '用法和 useState 一样，值同步存在 localStorage 里，刷新后还在。',
         Demo: UseLocalStorageStateDemo,
-        code: useLocalStorageStateCode,
       },
       {
         id: 'use-delayed-hover',
         title: 'useDelayedHover',
         description: '延迟关闭的悬停状态：鼠标移出一段时间后才收起，留出把鼠标挪到弹出内容上的时间。',
         Demo: UseDelayedHoverDemo,
-        code: useDelayedHoverCode,
       },
       {
         id: 'use-container-full-screen',
         title: 'useContainerFullScreen',
         description: '让指定的容器进入全屏，按 Esc 退出时状态会自动同步。',
         Demo: UseContainerFullScreenDemo,
-        code: useContainerFullScreenCode,
       },
       {
         id: 'use-merged-refs',
         title: 'useMergedRefs',
         description: '把多个 ref 合并成一个，挂载后同一个 DOM 会分发给它们。',
         Demo: UseMergedRefsDemo,
-        code: useMergedRefsCode,
       },
       {
         id: 'use-initial',
         title: 'useInitial',
         description: '挂载时执行、deps 变化时再执行。回调的返回值会被丢弃，不能像 useEffect 那样返回清理函数。',
         Demo: UseInitialDemo,
-        code: useInitialCode,
       },
     ],
   },
@@ -377,7 +354,6 @@ export const sectionGroups: SectionGroup[] = [
         title: 'cn',
         description: 'clsx + tailwind-merge：条件拼接类名，并去掉互相冲突的 Tailwind 类（靠后的生效）。',
         Demo: CnDemo,
-        code: cnCode,
       },
     ],
   },
@@ -390,6 +366,13 @@ export const sectionGroups: SectionGroup[] = [
         description: '检测前端能不能连上后端：REST、SSE、WebSocket 各连一次，需要后端在跑。tsrouter 其余的测试在 server 的 *.test.ts 里。',
         Demo: TsRouterConnectionDemo,
         code: tsRouterConnectionCode,
+      },
+      {
+        id: 'tsrouter-options',
+        title: 'TsRouter 参数配置',
+        description:
+          'api/index.ts 里 new TsRouter 只用了 baseUrl 和 prefix，这里把其余四个参数逐个过一遍：超时、公共请求头、401 时刷新凭证、出错回调。每个参数下面是关键写法，可以直接试。它们只管 HTTP 请求，WebSocket 用不上。需要后端在跑。',
+        Demo: TsRouterOptionsDemo,
       },
     ],
   },

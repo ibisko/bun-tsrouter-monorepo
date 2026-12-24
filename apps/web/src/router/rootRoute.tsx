@@ -1,8 +1,6 @@
-import { Outlet, RootRoute, createRootRoute, createRoute, createRouter } from '@tanstack/react-router';
+import { Outlet, RootRoute, createRootRoute, createRouter } from '@tanstack/react-router';
 import { Toaster } from 'sonner';
-import { createAppRoute } from './appRoute';
-import LoginPage from '@/pages/home';
-// import { createWhiteListRoute } from './whiteListRoute';
+import { createAppRoutes } from './appRoute';
 
 export const rootRoute: RootRoute = createRootRoute({
   component: () => (
@@ -15,17 +13,7 @@ export const rootRoute: RootRoute = createRootRoute({
   notFoundComponent: () => <div>404 not find</div>,
 });
 
-const indexRoute = createRoute({
-  getParentRoute: () => rootRoute,
-  path: '/',
-  component: LoginPage,
-});
-
-export const routeTree = rootRoute.addChildren([
-  indexRoute,
-  // ...createWhiteListRoute(rootRoute),
-  createAppRoute(rootRoute),
-]);
+export const routeTree = rootRoute.addChildren(createAppRoutes(rootRoute));
 
 export const router = createRouter({
   routeTree,

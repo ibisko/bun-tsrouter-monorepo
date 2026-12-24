@@ -11,7 +11,12 @@ type Result = { status: Status; detail: string };
 const transports: Transport[] = ['REST', 'SSE', 'WebSocket'];
 
 const statusText: Record<Status, string> = { idle: '未测试', testing: '测试中…', success: '成功', failed: '失败' };
-const statusClass: Record<Status, string> = { idle: 'text-muted-foreground', testing: 'text-muted-foreground', success: 'text-green-600', failed: 'text-destructive' };
+const statusClass: Record<Status, string> = {
+  idle: 'text-muted-foreground',
+  testing: 'text-muted-foreground',
+  success: 'text-green-600',
+  failed: 'text-destructive',
+};
 
 /** 超过 5 秒还没结果就当连不上，不然会一直停在「测试中」 */
 const withTimeout = <T,>(promise: Promise<T>) =>
@@ -42,7 +47,8 @@ const checks: Record<Transport, () => Promise<string>> = {
   },
 };
 
-const initialResults = () => Object.fromEntries(transports.map(transport => [transport, { status: 'idle', detail: '' }])) as Record<Transport, Result>;
+const initialResults = () =>
+  Object.fromEntries(transports.map(transport => [transport, { status: 'idle', detail: '' }])) as Record<Transport, Result>;
 
 export const TsRouterConnectionDemo = () => {
   const [results, setResults] = useState(initialResults);
@@ -54,7 +60,8 @@ export const TsRouterConnectionDemo = () => {
       const detail = await withTimeout(checks[transport]());
       setResults(prev => ({ ...prev, [transport]: { status: 'success', detail: `${detail}，${Math.round(performance.now() - start)}ms` } }));
     } catch (error) {
-      const detail = error instanceof ResponseError ? `${error.message}（status ${error.status}）` : error instanceof Error ? error.message : String(error);
+      const detail =
+        error instanceof ResponseError ? `${error.message}（status ${error.status}）` : error instanceof Error ? error.message : String(error);
       setResults(prev => ({ ...prev, [transport]: { status: 'failed', detail } }));
     }
   };

@@ -11,6 +11,8 @@
   },
   "dependencies": {
     "@codemirror/lang-javascript": "^6.2.5",
+    "@codemirror/language": "^6.13.1",
+    "@lezer/highlight": "^1.2.5",
     "@packages/gpt": "workspace:*",
     "@packages/icons": "workspace:*",
     "@packages/tsrouter": "workspace:*",

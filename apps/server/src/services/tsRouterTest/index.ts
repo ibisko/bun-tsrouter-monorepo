@@ -1,4 +1,5 @@
 import { restRouter } from './rest';
+import { clientOptionsRouter } from './clientOptions';
 import { postFormDataRouter } from './postFormData';
 import { putFileRouter } from './putFile';
 import { downloadRouter } from './download';
@@ -6,7 +7,7 @@ import { sseRouter } from './sse';
 import { wsRouter } from './ws';
 
 /**
- * 专门用来测试 tsrouter 的接口，挂在 /api/test/tsRouter 下，不需要登录
+ * 专门用来测试 tsrouter 的接口，挂在 /api/test/tsRouter 下
  * 命名规则：key 写成「做了什么」，不写序号；同一种行为的成功、失败各写一个
  * key 不能叫 get / post / ws 这些名字：client 把它们留给了请求方法
  */
@@ -17,4 +18,6 @@ export const tsRouterTestRouter = {
   download: downloadRouter,
   sse: sseRouter,
   ws: wsRouter,
+  // 配合前端「TsRouter 参数配置」示例用的接口
+  clientOptions: clientOptionsRouter,
 };

@@ -1,22 +1,54 @@
-import { Button, Card, Collapse, PreCode, cn } from '@packages/ui';
+import { Button, Card, cn } from '@packages/ui';
 import { FluentDarkTheme24Filled } from '@packages/icons';
 import { themeActions } from '@/stores/theme';
 import { useNavigate, useParams } from '@tanstack/react-router';
-import { useEffect, useRef, useState, type ComponentType, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useRef, type ComponentType, type ReactNode } from 'react';
+import { CodemirrorEditor } from '@/components/CodemirrorEditor';
+import { tsxChildrenExtensions } from '@/components/CodemirrorEditor/tsxExtensions';
 
 export type Section = {
-  /** 路由参数，也是地址的最后一段：/app/components/button */
+  /** 路由参数，也是这个组件的地址：/button */
   id: string;
   title: string;
   description: ReactNode;
   Demo: ComponentType;
-  /** 示例的源码，页面里展示的就是它在跑的那份文件 */
-  code: string;
+  /** 示例的源码，页面里展示的就是它在跑的那份文件：示例里每个带 title 的 DemoBlock 下面摆它自己那一截。关键代码手写的示例不用传 */
+  code?: string;
 };
 
 export type SectionGroup = {
   title: string;
   sections: Section[];
+};
+
+/** 示例的源码。ComponentSection 传进来之后，里面的 DemoBlock 会把自己那一段代码摆出来 */
+const DemoSourceContext = createContext<string | undefined>(undefined);
+
+/** 去掉首尾空行和公共缩进 */
+const dedent = (text: string) => {
+  const lines = text.replace(/^\n+/, '').replace(/\s+$/, '').split('\n');
+  const used = lines.filter(line => line.trim());
+  const indent = Math.min(...used.map(line => line.length - line.trimStart().length));
+  return lines.map(line => line.slice(indent)).join('\n');
+};
+
+/**
+ * 从示例的源码里取出 title 那个 DemoBlock 里面的代码
+ * 摆的就是文件里写的那几行，和跑着的不会不一致。title 得写成字符串才找得到
+ */
+const demoBlockCode = (source: string, title: string) => {
+  const open = source.indexOf(`<DemoBlock title="${title}"`);
+  if (open === -1) return;
+
+  const start = source.indexOf('>', open) + 1;
+  // 里面可能还嵌着 DemoBlock，要数到和自己配对的那一个闭合标签
+  const tags = /<\/?DemoBlock\b/g;
+  tags.lastIndex = start;
+  let depth = 1;
+  for (let match = tags.exec(source); match; match = tags.exec(source)) {
+    depth += match[0] === '</DemoBlock' ? -1 : 1;
+    if (depth === 0) return dedent(source.slice(start, match.index));
+  }
 };
 
 // 示例里用来把多组用法分开摆的小容器
@@ -27,47 +59,39 @@ type DemoBlockProps = {
   className?: string;
 };
 
-export const DemoBlock = ({ title, children, className }: DemoBlockProps) => (
-  <div className={cn('flex flex-wrap items-center gap-3', className)}>
-    {title && <div className="w-full text-xs font-medium text-muted-foreground">{title}</div>}
-    {children}
-  </div>
-);
-
-/** 一个组件的一页：标题、说明、示例，点「查看代码」展开它正在跑的源码 */
-export const ComponentSection = ({ title, description, Demo, code }: Section) => {
-  const [showCode, setShowCode] = useState(false);
+export const DemoBlock = ({ title, children, className }: DemoBlockProps) => {
+  // 这一页直接摆代码时，自己那一截跟在示例下面
+  const source = useContext(DemoSourceContext);
+  const code = source && typeof title === 'string' ? demoBlockCode(source, title) : undefined;
 
   return (
-    <section className="flex flex-col gap-3">
-      {/* 窄屏时按钮排到描述下面：标题和描述占满整行，不会被按钮挤成一条窄窄的。
-          wrap-anywhere 是给 TableFetchWaterfallGallery 这种很长的标识符兜底，放不下时才从中间断开 */}
-      <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between sm:gap-3">
-        <div className="min-w-0">
-          <h1 className="text-2xl font-black wrap-anywhere">{title}</h1>
-          {description && <p className="mt-1 wrap-anywhere text-sm text-muted-foreground">{description}</p>}
-        </div>
-        <Button size="sm" variant="ghost" className="shrink-0 self-end sm:self-auto" onClick={() => setShowCode(value => !value)}>
-          {showCode ? '收起代码' : '查看代码'}
-        </Button>
-      </div>
-
-      <Card>
-        <Demo />
-      </Card>
-
-      {/* PreCode 自带一个显示 type 的小标签；它默认 overflow-hidden + 不换行，长行会被截掉，所以改成自动换行 */}
-      <Collapse open={showCode}>
-        <div className="max-h-[32rem] overflow-y-auto rounded-xl bg-muted p-3 text-xs text-muted-foreground">
-          <PreCode type="tsx" content={code} className="w-full pt-2 leading-relaxed whitespace-pre-wrap text-foreground" />
-        </div>
-      </Collapse>
-    </section>
+    <div className={cn('flex flex-wrap gap-3 w-full', className)}>
+      {title && <div className="w-full font-medium text-muted-foreground">{title}</div>}
+      {children}
+      {code && <CodemirrorEditor className="w-full col-span-full overflow-hidden" value={code} extensions={[tsxChildrenExtensions]} />}
+    </div>
   );
 };
 
+/** 一个组件的一页：标题、说明、示例 */
+export const ComponentSection = ({ title, description, Demo, code }: Section) => (
+  <section className="flex flex-col gap-3 max-w-3xl">
+    {/* wrap-anywhere 是给 TableFetchWaterfallGallery 这种很长的标识符兜底，放不下时才从中间断开 */}
+    <div className="min-w-0">
+      <h1 className="text-2xl font-black wrap-anywhere">{title}</h1>
+      {description && <p className="mt-1 wrap-anywhere text-sm text-muted-foreground">{description}</p>}
+    </div>
+
+    <Card>
+      <DemoSourceContext value={code}>
+        <Demo />
+      </DemoSourceContext>
+    </Card>
+  </section>
+);
+
 /**
- * 整个 /app 的菜单：窄屏是顶部一行可以横向滑动，宽屏是左侧固定导航
+ * 整个站点的菜单：窄屏是顶部一行可以横向滑动，宽屏是左侧固定导航
  * 点一项就跳到那个组件的地址，高亮跟着路由走
  */
 export const ShowcaseNav = ({ groups }: { groups: SectionGroup[] }) => {
@@ -112,7 +136,7 @@ export const ShowcaseNav = ({ groups }: { groups: SectionGroup[] }) => {
         size="sm"
         variant={active ? 'secondary' : 'ghost'}
         className={cn('shrink-0 justify-start', !active && 'text-muted-foreground')}
-        onClick={() => navigate({ to: '/app/components/$sectionId', params: { sectionId: section.id } })}>
+        onClick={() => navigate({ to: '/$sectionId', params: { sectionId: section.id } })}>
         {section.title}
       </Button>
     );

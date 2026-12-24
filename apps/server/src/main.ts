@@ -1,21 +1,18 @@
-import { merge } from 'lodash-es';
 import { websocketHandler } from '@packages/tsrouter/server';
-import { mainAuthRouter, mainWhiteListRouter } from './router/tsrouter';
+import { mainRouter } from './router/tsrouter';
 export type { AppRouter } from './router/tsrouter';
 export * from '@prisma/generated/enums';
 
 async function createServer() {
   // 403 黑名单
   // 429 限流
-  // 400 凭证异常
-  // 401 凭证过期
   // 400 参数错误
   // 400 service错误
   // 500 gateway才会收到的微服务错误
 
   const server = Bun.serve({
     port: process.env.port,
-    routes: merge(mainAuthRouter, mainWhiteListRouter),
+    routes: mainRouter,
     websocket: websocketHandler,
     // maxRequestBodySize: 1024 ** 2 * 5, // 这里设置成5MB，默认是 128MB
     maxRequestBodySize: 1024 ** 2 * 5000, // 测试
