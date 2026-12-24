@@ -12,6 +12,9 @@ const AccessControlAllowHeaders = [
   'X-Requested-With',
   'X-Cos-Meta',
   'X-FileName',
+  // 前端「TsRouter 参数配置」示例会带这两个请求头
+  'X-Demo',
+  'X-Token',
 ].join();
 
 export const optionsService: BunServeHandler | undefined = true
