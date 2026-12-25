@@ -7,6 +7,9 @@ export declare global {
 
       LIMIT_RATE_MAX: string;
       LIMIT_RATE_TIME_WINDOW: string;
+
+      ROOT_DIR: string;
+      PRETTIERRC_JSONFILE: string;
     }
   }
 }

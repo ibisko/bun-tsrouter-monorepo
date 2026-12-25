@@ -21,6 +21,8 @@ import dialogCode from './demos/DialogDemo.tsx?raw';
 import { FormDemo } from './demos/FormDemo';
 import { HRDemo } from './demos/HRDemo';
 import hrCode from './demos/HRDemo.tsx?raw';
+import { IconifyDemo } from './demos/IconifyDemo';
+import iconifyCode from './demos/IconifyDemo.tsx?raw';
 import { InputDemo } from './demos/InputDemo';
 import inputCode from './demos/InputDemo.tsx?raw';
 import { InputGroupDemo } from './demos/InputGroupDemo';
@@ -139,6 +141,19 @@ export const sectionGroups: SectionGroup[] = [
     ],
   },
   {
+    title: '图标',
+    sections: [
+      {
+        id: 'iconify',
+        title: 'Iconify',
+        description:
+          '图标选择器：搜 iconify 的图标、加进本项目的 packages/icons，代码在 src/components/iconify。搜索和预览走 iconify-server（apps/web/.env 的 VITE_ICONIFY_SERVER_URL），本项目已有的图标和 Add / Rewrite 走 apps/server 的 /api/iconify-local，Add / Rewrite 会直接写 packages/icons/src。两个服务都要在跑。',
+        Demo: IconifyDemo,
+        code: iconifyCode,
+      },
+    ],
+  },
+  {
     title: '数据展示',
     sections: [
       {
@@ -165,14 +180,14 @@ export const sectionGroups: SectionGroup[] = [
       {
         id: 'waterfall-gallery',
         title: 'WaterfallGallery',
-        description: '瀑布流虚拟列表，只渲染可视区域内的项。data 的每一项要有 key（默认是 id），高度由子项自己决定。',
+        description: '瀑布流虚拟列表，只渲染可视区域内的项。data 的每一项要有 key（默认是 id），高度由子项自己决定，每项等高时传 itemHeight。',
         Demo: WaterfallGalleryDemo,
         code: waterfallGalleryCode,
       },
       {
         id: 'table-fetch-waterfall-gallery',
         title: 'TableFetchWaterfallGallery',
-        description: '带分页请求的瀑布流：api 收到 { skip, take } 并返回 TableResponse，滚到底部自动加载下一页。',
+        description: '带分页请求的瀑布流：api 收到 { skip, take } 并返回 TableResponse，滚到底部自动加载下一页，请求失败时底部出现重试按钮。',
         Demo: TableFetchWaterfallGalleryDemo,
       },
     ],
@@ -376,7 +391,7 @@ export const sectionGroups: SectionGroup[] = [
       {
         id: 'use-reach-bottom',
         title: 'useReachBottom',
-        description: '触底加载：把 reachBottomRef 放在滚动区的末尾，它进入视口时触发 onReachBottom。',
+        description: '触底加载：把 reachBottomRef 放在滚动区的末尾，它进入视口时触发 onReachBottom；请求失败后用 retry 重试。',
         Demo: UseReachBottomDemo,
       },
       {

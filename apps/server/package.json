@@ -19,6 +19,7 @@
   "author": "",
   "license": "ISC",
   "dependencies": {
+    "@packages/icons": "workspace:*",
     "@packages/tsrouter": "workspace:*",
     "@packages/utils": "workspace:*",
     "date-fns": "^4.1.0",
