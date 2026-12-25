@@ -1,35 +1,38 @@
+/* 中性浅色，和 dark 同一套冷灰（色相 250）。页面和编辑器一样深（#f8f8f8），卡片和悬浮层更白 */
 :root {
   --radius: 0.625rem;
 
-  --background: oklab(97.913% 0 -0.00011);
-  --foreground: oklch(0.153 0.006 107.1);
-  --card: oklab(97.913% 0 -0.00011);
-  --card-foreground: oklch(0.153 0.006 107.1);
-  --popover: oklab(97.913% 0 -0.00011);
-  --popover-foreground: oklch(0.153 0.006 107.1);
-  --primary: oklch(0.511 0.096 186.391);
-  --primary-foreground: oklch(0.984 0.014 180.72);
-  --secondary: oklch(0.967 0.001 286.375);
-  --secondary-foreground: oklch(0.21 0.006 285.885);
-  --muted: oklch(0.966 0.005 106.5);
-  --muted-foreground: oklch(0.58 0.031 107.3);
-  --accent: oklch(0.966 0.005 106.5);
-  --accent-foreground: oklch(0.228 0.013 107.4);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.93 0.007 106.5);
-  --input: oklch(0.93 0.007 106.5);
-  --ring: oklch(0.737 0.021 106.9);
-  --chart-1: oklch(0.808 0.114 19.571);
-  --chart-2: oklch(0.637 0.237 25.331);
-  --chart-3: oklch(0.577 0.245 27.325);
-  --chart-4: oklch(0.505 0.213 27.518);
-  --chart-5: oklch(0.444 0.177 26.899);
-  --sidebar: oklch(0.988 0.003 106.5);
-  --sidebar-foreground: oklch(0.153 0.006 107.1);
-  --sidebar-primary: oklch(0.6 0.118 184.704);
-  --sidebar-primary-foreground: oklch(0.984 0.014 180.72);
-  --sidebar-accent: oklch(0.966 0.005 106.5);
-  --sidebar-accent-foreground: oklch(0.228 0.013 107.4);
-  --sidebar-border: oklch(0.93 0.007 106.5);
-  --sidebar-ring: oklch(0.737 0.021 106.9);
+  /* 底色由白到灰：卡片、悬浮层（也是表格头和行悬停）→ 页面 → 次要填充 → 悬停 */
+  --background: oklch(0.979 0.004 250);
+  --foreground: oklch(0.28 0.008 250);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.28 0.008 250);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.28 0.008 250);
+  /* 青色当按钮底色时压着白字、当链接文字时压在页面上，都要够 4.5:1 */
+  --primary: oklch(0.53 0.092 186);
+  --primary-foreground: oklch(1 0 0);
+  --secondary: oklch(0.94 0.006 250);
+  --secondary-foreground: oklch(0.28 0.008 250);
+  --muted: oklch(0.955 0.005 250);
+  --muted-foreground: oklch(0.525 0.015 250);
+  --accent: oklch(0.945 0.006 250);
+  --accent-foreground: oklch(0.28 0.008 250);
+  --destructive: oklch(0.55 0.2 27);
+  --border: oklch(0.91 0.006 250);
+  --input: oklch(0.86 0.008 250);
+  --ring: oklch(0.53 0.092 186);
+  --chart-1: oklch(0.53 0.092 186);
+  --chart-2: oklch(0.55 0.16 255);
+  --chart-3: oklch(0.55 0.2 300);
+  --chart-4: oklch(0.68 0.145 70);
+  --chart-5: oklch(0.6 0.19 350);
+  --sidebar: oklch(1 0 0);
+  --sidebar-foreground: oklch(0.28 0.008 250);
+  --sidebar-primary: oklch(0.53 0.092 186);
+  --sidebar-primary-foreground: oklch(1 0 0);
+  --sidebar-accent: oklch(0.945 0.006 250);
+  --sidebar-accent-foreground: oklch(0.28 0.008 250);
+  --sidebar-border: oklch(0.91 0.006 250);
+  --sidebar-ring: oklch(0.53 0.092 186);
 }
