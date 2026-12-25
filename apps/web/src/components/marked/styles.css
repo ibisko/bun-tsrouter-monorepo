@@ -1,87 +1,130 @@
 @reference "@packages/ui/styles.css";
 
+/* 块级尺寸都按 em 写，跟着各自的字号走：整块只要换一个 font-size 就能等比缩小，marked-preview 就是这样复用的 */
 .marked-components {
   @apply relative w-full wrap-break-word;
 
   h1 {
-    @apply text-3xl;
+    @apply text-[1.5em];
   }
 
   h2 {
-    @apply text-2xl;
+    @apply text-[1.25em];
   }
 
   h3 {
-    @apply text-xl;
+    @apply text-[1.125em];
   }
 
-  h4 {
-    @apply text-lg;
-  }
-
+  /* h4 和正文一样大，靠加粗区分 */
   h1,
   h2,
   h3,
   h4 {
-    @apply my-2;
-
+    @apply mt-[0.75em] mb-[0.35em] font-bold;
   }
 
+  /* 相邻的段落、列表之间留一点间距 */
+  :is(p, ul, ol):not(:last-child) {
+    @apply mb-[0.75em];
+  }
 
+  blockquote {
+    @apply my-[0.75em] border-l-2 border-border pl-3 text-muted-foreground;
+  }
+
+  /* 底色是 highlight.js 的 github-dark 主题给的，内边距和横向滚动也是它给的，这里改掉：收紧、圆角，长行换行，不横向滚动 */
   pre {
-    @apply my-2 text-sm;
+    @apply my-[0.75em] text-[0.875em];
   }
 
-  hr {
-    @apply my-4;
+  pre code.hljs {
+    @apply p-[0.65em] rounded-md leading-relaxed whitespace-pre-wrap wrap-break-word;
   }
 
   :not(pre)>code {
-    @apply px-1 border rounded text-sm bg-primary/30;
+    @apply px-1 border rounded text-[0.875em] bg-primary/30;
   }
 
   table {
-    @apply my-2 border;
+    @apply my-[0.75em] text-[0.875em] border overflow-hidden rounded-lg;
+    /* 分开的边框模型，圆角才裁得住单元格的底色；这个模型里不画 tr 自己的边框，横线要画在单元格上 */
+    border-collapse: separate;
+    border-spacing: 0;
 
     thead {
-      @apply border-b bg-muted;
+      @apply bg-muted;
+    }
 
-      th {
-        @apply not-last:border-r font-bold text-nowrap;
-      }
+    th {
+      @apply font-bold border-b;
     }
 
     tbody {
-      @apply text-xs;
+      tr:nth-child(even) {
+        @apply bg-muted/50;
+      }
 
-      tr {
-        @apply not-last:border-b;
-
-        &:nth-child(even) {
-          @apply bg-muted/50;
-        }
+      /* 最后一行用表格自己的下边框 */
+      tr:not(:last-child) td {
+        @apply border-b;
       }
 
       td {
-        @apply not-last:border-r break-all;
+        @apply break-all;
       }
     }
 
     td,
     th {
-      @apply px-2 py-1;
+      @apply not-last:border-r px-2 py-1;
     }
+  }
 
-    tr {
-      @apply px-2;
-    }
+  hr {
+    @apply my-[0.75em];
+  }
+
+  img {
+    @apply max-w-full rounded-md;
+  }
+
+  a {
+    @apply text-primary underline-offset-2 hover:underline;
   }
 
   ul {
     @apply list-disc pl-5;
+  }
 
-    /* ol {
-      @apply my-2 list-decimal pl-5;
-    } */
+  ol {
+    @apply list-decimal pl-5;
+  }
+
+  /* 第一个不要上边距、最后一个不要下边距，留白交给外面的容器 */
+  > :first-child {
+    @apply mt-0;
+  }
+
+  > :last-child {
+    @apply mb-0;
+  }
+}
+
+/* 最近浏览的笔记卡片里的缩略预览：整体小一号，其余都沿用上面，只改卡片里不合适的两处 */
+.marked-components.marked-preview {
+  @apply text-[0.875em];
+
+  /* 卡片里标题不分层级，也不比笔记名大 */
+  h1,
+  h2,
+  h3,
+  h4 {
+    @apply text-[1.15em];
+  }
+
+  /* 整张卡片都是点开笔记用的，预览里的链接不单独响应 */
+  a {
+    @apply pointer-events-none;
   }
 }
