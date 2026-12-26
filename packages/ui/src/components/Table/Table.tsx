@@ -11,6 +11,10 @@ type TableProps<T extends Record<string, any>> = {
   data?: T[] | readonly T[];
   columns: Columns<T>[];
   onRowClick?: (data: any) => void;
+  /** 表头吸顶 */
+  stickyHeader?: boolean;
+  /** 最后一行不画下边框 */
+  hideLastRowBorder?: boolean;
 };
 export const Table = <T extends Record<string, any> = any>({
   className,
@@ -20,16 +24,26 @@ export const Table = <T extends Record<string, any> = any>({
   data,
   columns,
   onRowClick,
+  stickyHeader,
+  hideLastRowBorder,
 }: TableProps<T>) => {
+  const fill = columns.some(column => column.fill);
+  const lastIndex = (data?.length ?? 0) - 1;
+
   return (
     <div className={cn('rounded overflow-auto', className)}>
       {/* collapse 模式下单元格边框由 table 统一绘制，不会跟着 sticky 单元格移动，所以改用 separate + spacing-0 */}
-      <table className={cn('border-separate border-spacing-0 text-center')}>
+      <table className={cn('border-separate border-spacing-0 text-center', fill && 'w-full')}>
         <thead>
           <tr>
             {columns.map((column, index) => (
               <th
-                className={cn('border-b bg-popover', column.fixed ? 'sticky z-10' : 'relative')}
+                className={cn(
+                  'border-b bg-popover',
+                  column.fixed ? 'sticky z-10' : 'relative',
+                  stickyHeader && (column.fixed ? 'top-0 z-30' : 'sticky top-0 z-20'),
+                  fill && !column.fill && 'w-px',
+                )}
                 style={{
                   [column.fixed || 'left']: column.fixed ? `${column.stickyOffset}px` : 'auto',
                 }}
@@ -53,6 +67,7 @@ export const Table = <T extends Record<string, any> = any>({
                       column.fixed ? 'sticky z-10' : 'relative',
                       column.fixed === 'left' && 'border-r',
                       column.fixed === 'right' && 'border-l',
+                      hideLastRowBorder && index === lastIndex && 'border-b-0',
                     )}
                     style={{
                       [column.fixed || 'left']: column.fixed ? `${column.stickyOffset}px` : 'auto',
