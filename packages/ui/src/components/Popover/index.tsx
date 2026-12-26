@@ -5,7 +5,8 @@ import { Slot } from '@radix-ui/react-slot';
 
 type PopoverProps = {
   className?: string;
-  trigger: React.ReactNode;
+  /** 传函数时能拿到打开状态 */
+  trigger: React.ReactElement | ((state: { open: boolean }) => React.ReactElement);
   side?: 'bottom' | 'top' | 'right' | 'left';
   align?: 'center' | 'start' | 'end';
   offset?: number;
@@ -21,7 +22,7 @@ export const Popover = ({ className, trigger, side, align, offset, showArrow, ch
   return (
     <>
       <Slot ref={triggerRef} onClick={onTrigger}>
-        {trigger}
+        {typeof trigger === 'function' ? trigger({ open: visible }) : trigger}
       </Slot>
 
       {visible && (
