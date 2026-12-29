@@ -1,5 +1,4 @@
-import { CodemirrorEditor } from '@/components/CodemirrorEditor';
-import { javascript } from '@codemirror/lang-javascript';
+import { TsxCodemirrorEditor } from '@/components/CodemirrorEditor/TsxCodemirrorEditor';
 import { Input, useThrottle } from '@packages/ui';
 import { useState } from 'react';
 import { DemoBlock } from '../showcase';
@@ -28,7 +27,7 @@ export const UseThrottleDemo = () => {
 
   return (
     <DemoBlock title="用法" className="flex-col items-stretch gap-3">
-      <CodemirrorEditor className="w-full overflow-hidden" height="auto" value={code} extensions={[javascript({ jsx: true, typescript: true })]} />
+      <TsxCodemirrorEditor className="w-full overflow-hidden" value={code} readOnly />
       <div className="flex flex-col gap-3 text-sm">
         <Input
           placeholder="随便输入点什么"

@@ -1,6 +1,5 @@
 import { Api } from '@/api';
-import { CodemirrorEditor } from '@/components/CodemirrorEditor';
-import { javascript } from '@codemirror/lang-javascript';
+import { TsxCodemirrorEditor } from '@/components/CodemirrorEditor/TsxCodemirrorEditor';
 import { Button, Input, cn } from '@packages/ui';
 import { ResponseError } from '@packages/tsrouter/client';
 import { useState } from 'react';
@@ -38,48 +37,23 @@ export const TsRouterBasicDemo = () => {
   return (
     <div className="flex flex-col gap-4">
       <DemoBlock title="后端：定义接口" className="flex-col items-stretch">
-        <CodemirrorEditor
-          className="w-full overflow-hidden"
-          height="auto"
-          value={tsRouterBasicCode.defineRoute}
-          extensions={[javascript({ jsx: true, typescript: true })]}
-        />
+        <TsxCodemirrorEditor className="w-full overflow-hidden" value={tsRouterBasicCode.defineRoute} readOnly />
       </DemoBlock>
 
       <DemoBlock title="后端：挂到 Bun.server" className="flex-col items-stretch">
-        <CodemirrorEditor
-          className="w-full overflow-hidden"
-          height="auto"
-          value={tsRouterBasicCode.mountServer}
-          extensions={[javascript({ jsx: true, typescript: true })]}
-        />
+        <TsxCodemirrorEditor className="w-full overflow-hidden" value={tsRouterBasicCode.mountServer} readOnly />
       </DemoBlock>
 
       <DemoBlock title="后端：导出类型" className="flex-col items-stretch">
-        <CodemirrorEditor
-          className="w-full overflow-hidden"
-          height="auto"
-          value={tsRouterBasicCode.exportAppRouter}
-          extensions={[javascript({ jsx: true, typescript: true })]}
-        />
+        <TsxCodemirrorEditor className="w-full overflow-hidden" value={tsRouterBasicCode.exportAppRouter} readOnly />
       </DemoBlock>
 
       <DemoBlock title="前端：创建 Api" className="flex-col items-stretch">
-        <CodemirrorEditor
-          className="w-full overflow-hidden"
-          height="auto"
-          value={tsRouterBasicCode.createApi}
-          extensions={[javascript({ jsx: true, typescript: true })]}
-        />
+        <TsxCodemirrorEditor className="w-full overflow-hidden" value={tsRouterBasicCode.createApi} readOnly />
       </DemoBlock>
 
       <DemoBlock title="前端：调用" className="flex-col items-stretch gap-3">
-        <CodemirrorEditor
-          className="w-full overflow-hidden"
-          height="auto"
-          value={tsRouterBasicCode.call}
-          extensions={[javascript({ jsx: true, typescript: true })]}
-        />
+        <TsxCodemirrorEditor className="w-full overflow-hidden" value={tsRouterBasicCode.call} readOnly />
         <div className="flex flex-wrap items-center gap-3">
           <Input className="w-56" value={name} onChange={event => setName(event.target.value)} placeholder="名称" onEnter={createItem} />
           <Button size="sm" disabled={running} onClick={createItem}>

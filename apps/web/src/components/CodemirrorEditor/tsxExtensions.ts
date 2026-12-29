@@ -6,10 +6,12 @@ import { Decoration, EditorView, StateField, type DecorationSet, type EditorStat
 const wrapStart = '<>';
 const wrapEnd = '</>';
 
-/** 按某个元素的 children 来高亮：外面虚拟套一层 fragment 解析，只取中间那一段。类名问编辑器当前的主题要，颜色和正常高亮一致 */
+const parseAsChildren = (code: string) => tsxLanguage.parser.parse(wrapStart + code + wrapEnd);
+
+/** 外面套 <>…</> 按 children 解析，只保留内容那一段的高亮 */
 const highlightChildren = (state: EditorState): DecorationSet => {
   const code = state.doc.toString();
-  const tree = tsxLanguage.parser.parse(wrapStart + code + wrapEnd);
+  const tree = parseAsChildren(code);
   const ranges: Range<Decoration>[] = [];
 
   highlightTree(
@@ -29,10 +31,34 @@ const highlightChildren = (state: EditorState): DecorationSet => {
   return Decoration.set(ranges, true);
 };
 
+/** 这一行到 at 为止只有空白 */
+const isLineStart = (code: string, at: number) => !code.slice(code.lastIndexOf('\n', at - 1) + 1, at).trim();
+
 /**
- * 几个并列的标签用的扩展
- * 它们只是某个元素的 children，当成文件解析会出错：解析器把下一行的 < 当成小于号，跟上一行粘成一个表达式，后面的标签全高亮错。所以按 children 来高亮
+ * 是不是并列的标签：它们只是 children，当文件解析时行首的 < 会被当成小于号
+ * 判定：同一个位置按 children 解析是完整元素、当文件解析是比较运算符
  */
+export const isTsxChildren = (code: string): boolean => {
+  const file = tsxLanguage.parser.parse(code);
+  const contentEnd = wrapStart.length + code.length;
+  let result = false;
+
+  parseAsChildren(code).iterate({
+    enter: ({ from, to, node }) => {
+      if (result || node.name !== 'JSXElement' || to > contentEnd) return;
+      const first = node.firstChild;
+      const complete = first?.name === 'JSXSelfClosingTag' ? first.lastChild?.name === 'JSXSelfCloseEndTag' : node.lastChild?.name === 'JSXCloseTag';
+      const start = from - wrapStart.length;
+      if (!complete || !isLineStart(code, start)) return;
+      const op = file.resolveInner(start, 1);
+      result = op.name === 'CompareOp' && op.from === start;
+    },
+  });
+
+  return result;
+};
+
+/** 给并列的标签高亮，什么时候用看 isTsxChildren */
 export const tsxChildrenExtensions = StateField.define<DecorationSet>({
   create: highlightChildren,
   update: (_, transaction) => highlightChildren(transaction.state),

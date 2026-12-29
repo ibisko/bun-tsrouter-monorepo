@@ -4,8 +4,7 @@ import { createAppRouter, RefreshFailed, ResponseError, TsRouter } from '@packag
 import { useCallback, useMemo, useState, type ReactNode } from 'react';
 import { DemoBlock } from '../showcase';
 import { tsRouterOptionsCode } from './tsRouterOptionsCode';
-import { CodemirrorEditor } from '@/components/CodemirrorEditor';
-import { javascript } from '@codemirror/lang-javascript';
+import { TsxCodemirrorEditor } from '@/components/CodemirrorEditor/TsxCodemirrorEditor';
 
 /** 演示用的凭证。一开始故意是过期的，这样能看到完整的刷新流程 */
 const EXPIRED_TOKEN = 'expired-token';
@@ -75,7 +74,7 @@ const OptionBlock = ({ signature, description, code, children }: { signature: st
   <div className="flex flex-col gap-2 border-b pb-4 last:border-b-0 last:pb-0 w-full">
     <code className="text-sm font-semibold wrap-anywhere">{signature}</code>
     <div className="text-sm text-muted-foreground">{description}</div>
-    <CodemirrorEditor className="w-full overflow-hidden" height="auto" value={code} extensions={[javascript({ jsx: true, typescript: true })]} />
+    <TsxCodemirrorEditor className="w-full overflow-hidden" value={code} readOnly />
     {children}
   </div>
 );

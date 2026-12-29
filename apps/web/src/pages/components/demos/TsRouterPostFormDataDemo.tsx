@@ -1,6 +1,5 @@
 import { Api } from '@/api';
-import { CodemirrorEditor } from '@/components/CodemirrorEditor';
-import { javascript } from '@codemirror/lang-javascript';
+import { TsxCodemirrorEditor } from '@/components/CodemirrorEditor/TsxCodemirrorEditor';
 import { Button, Input } from '@packages/ui';
 import { ResponseError } from '@packages/tsrouter/client';
 import { useState } from 'react';
@@ -48,21 +47,11 @@ export const TsRouterPostFormDataDemo = () => {
   return (
     <div className="flex flex-col gap-4">
       <DemoBlock title="后端" className="flex-col items-stretch">
-        <CodemirrorEditor
-          className="w-full overflow-hidden"
-          height="auto"
-          value={backendCode}
-          extensions={[javascript({ jsx: true, typescript: true })]}
-        />
+        <TsxCodemirrorEditor className="w-full overflow-hidden" value={backendCode} readOnly />
       </DemoBlock>
 
       <DemoBlock title="前端：调用" className="flex-col items-stretch gap-3">
-        <CodemirrorEditor
-          className="w-full overflow-hidden"
-          height="auto"
-          value={callCode}
-          extensions={[javascript({ jsx: true, typescript: true })]}
-        />
+        <TsxCodemirrorEditor className="w-full overflow-hidden" value={callCode} readOnly />
         <div className="flex flex-wrap items-center gap-3">
           <Input type="file" className="w-72" onChange={event => setFile(event.target.files?.[0])} />
           <Button size="sm" disabled={!file || running} onClick={upload}>

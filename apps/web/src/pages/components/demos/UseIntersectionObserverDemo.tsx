@@ -1,5 +1,4 @@
-import { CodemirrorEditor } from '@/components/CodemirrorEditor';
-import { javascript } from '@codemirror/lang-javascript';
+import { TsxCodemirrorEditor } from '@/components/CodemirrorEditor/TsxCodemirrorEditor';
 import { useIntersectionObserver } from '@packages/ui';
 import { DemoBlock } from '../showcase';
 
@@ -16,7 +15,7 @@ export const UseIntersectionObserverDemo = () => {
 
   return (
     <DemoBlock title="用法" className="flex-col items-stretch gap-3">
-      <CodemirrorEditor className="w-full overflow-hidden" height="auto" value={code} extensions={[javascript({ jsx: true, typescript: true })]} />
+      <TsxCodemirrorEditor className="w-full overflow-hidden" value={code} readOnly />
       <div className="h-32 overflow-y-auto rounded-lg border border-dashed p-3 text-sm">
         <div className="text-muted-foreground">往下滚动（滚动条是隐藏的）</div>
         <div className="h-40" />

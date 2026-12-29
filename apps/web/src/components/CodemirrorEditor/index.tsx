@@ -12,9 +12,19 @@ export type EditorProps = ComponentProps<typeof CodeMirror> & {
   readOnly?: boolean;
   extensions?: Extension[];
   lineWrapping?: boolean;
+  showLineNumbers?: boolean;
 };
 
-export const CodemirrorEditor = ({ className, height = '100%', extensions = [], lineWrapping, ...props }: EditorProps) => {
+export const CodemirrorEditor = ({
+  className,
+  height = '100%',
+  extensions = [],
+  lineWrapping,
+  showLineNumbers = false,
+  readOnly = false,
+  editable = !readOnly,
+  ...props
+}: EditorProps) => {
   const { isDark } = useSnapshot(themeStore);
   const [_lineWrapping, setLineWrapping] = useState(() => extensions.includes(EditorView.lineWrapping) || lineWrapping);
   const mergedExtensions = useMemo(() => {
@@ -39,8 +49,14 @@ export const CodemirrorEditor = ({ className, height = '100%', extensions = [], 
       {...props}
       className={cn('[&_.cm-scroller]:scrollbar-visible', className)}
       height={height}
+      readOnly={readOnly}
+      // readOnly 只拦修改,编辑器仍可聚焦出光标;不可编辑才没有光标
+      editable={editable}
       basicSetup={{
         autocompletion: false,
+        lineNumbers: showLineNumbers,
+        highlightActiveLine: !readOnly,
+        highlightActiveLineGutter: !readOnly,
       }}
       extensions={mergedExtensions}
       theme={
@@ -50,14 +66,14 @@ export const CodemirrorEditor = ({ className, height = '100%', extensions = [], 
                 gutterBackground: '#121314',
                 foreground: '#ccc',
                 background: '#121314',
-                fontFamily: '霞鹜文楷等宽',
+                fontFamily: 'LXGWWenKaiMono, monospace',
               },
             })
           : vscodeLightInit({
               settings: {
                 gutterBackground: '#f8f8f8',
                 background: '#f8f8f8',
-                fontFamily: '霞鹜文楷等宽',
+                fontFamily: 'LXGWWenKaiMono, monospace',
               },
             })
       }

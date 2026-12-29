@@ -1,5 +1,4 @@
-import { CodemirrorEditor } from '@/components/CodemirrorEditor';
-import { javascript } from '@codemirror/lang-javascript';
+import { TsxCodemirrorEditor } from '@/components/CodemirrorEditor/TsxCodemirrorEditor';
 import { Button, cn } from '@packages/ui';
 import { useState } from 'react';
 import { DemoBlock } from '../showcase';
@@ -26,7 +25,7 @@ export const CnDemo = () => {
 
   return (
     <DemoBlock title="用法" className="flex-col items-stretch gap-3">
-      <CodemirrorEditor className="w-full overflow-hidden" height="auto" value={code} extensions={[javascript({ jsx: true, typescript: true })]} />
+      <TsxCodemirrorEditor className="w-full overflow-hidden" value={code} readOnly />
       <div className="flex flex-wrap items-center gap-4">
         <Button variant="outline" className={className} onClick={() => setActive(value => !value)}>
           点我切换样式

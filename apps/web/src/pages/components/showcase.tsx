@@ -3,8 +3,7 @@ import { FluentDarkTheme24Filled } from '@packages/icons';
 import { themeActions } from '@/stores/theme';
 import { useNavigate, useParams } from '@tanstack/react-router';
 import { createContext, useContext, useEffect, useRef, type ComponentType, type ReactNode } from 'react';
-import { CodemirrorEditor } from '@/components/CodemirrorEditor';
-import { tsxChildrenExtensions } from '@/components/CodemirrorEditor/tsxExtensions';
+import { TsxCodemirrorEditor } from '@/components/CodemirrorEditor/TsxCodemirrorEditor';
 
 export type Section = {
   /** 路由参数，也是这个组件的地址：/button */
@@ -68,7 +67,7 @@ export const DemoBlock = ({ title, children, className }: DemoBlockProps) => {
     <div className={cn('flex flex-wrap gap-3 w-full', className)}>
       {title && <div className="w-full font-medium text-muted-foreground">{title}</div>}
       {children}
-      {code && <CodemirrorEditor className="w-full col-span-full overflow-hidden" value={code} extensions={[tsxChildrenExtensions]} />}
+      {code && <TsxCodemirrorEditor className="w-full col-span-full overflow-hidden" value={code} readOnly />}
     </div>
   );
 };

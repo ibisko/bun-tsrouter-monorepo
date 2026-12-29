@@ -1,5 +1,4 @@
-import { CodemirrorEditor } from '@/components/CodemirrorEditor';
-import { javascript } from '@codemirror/lang-javascript';
+import { TsxCodemirrorEditor } from '@/components/CodemirrorEditor/TsxCodemirrorEditor';
 import { Button, useContainerFullScreen } from '@packages/ui';
 import { useRef } from 'react';
 import { DemoBlock } from '../showcase';
@@ -20,7 +19,7 @@ export const UseContainerFullScreenDemo = () => {
 
   return (
     <DemoBlock title="用法" className="flex-col items-stretch gap-3">
-      <CodemirrorEditor className="w-full overflow-hidden" height="auto" value={code} extensions={[javascript({ jsx: true, typescript: true })]} />
+      <TsxCodemirrorEditor className="w-full overflow-hidden" value={code} readOnly />
       {/* 全屏时被撑开的是这个 div，所以背景色要加在它身上 */}
       <div ref={boxRef} className="flex h-32 items-center justify-center gap-3 rounded-lg bg-muted p-3 text-sm">
         <span>{isFullScreen ? '现在是全屏' : '普通尺寸'}</span>

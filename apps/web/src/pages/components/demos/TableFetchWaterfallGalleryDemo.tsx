@@ -1,5 +1,4 @@
-import { CodemirrorEditor } from '@/components/CodemirrorEditor';
-import { javascript } from '@codemirror/lang-javascript';
+import { TsxCodemirrorEditor } from '@/components/CodemirrorEditor/TsxCodemirrorEditor';
 import { Switch, TableFetchWaterfallGallery } from '@packages/ui';
 import type { TableResponse } from '@packages/utils/types';
 import { useMemo, useState } from 'react';
@@ -82,18 +81,8 @@ export const TableFetchWaterfallGalleryDemo = () => {
             </div>
           )}
         />
-        <CodemirrorEditor
-          className="w-full overflow-hidden"
-          height="auto"
-          value={apiCode}
-          extensions={[javascript({ jsx: true, typescript: true })]}
-        />
-        <CodemirrorEditor
-          className="w-full overflow-hidden"
-          height="auto"
-          value={usageCode}
-          extensions={[javascript({ jsx: true, typescript: true })]}
-        />
+        <TsxCodemirrorEditor className="w-full overflow-hidden" value={apiCode} readOnly />
+        <TsxCodemirrorEditor className="w-full overflow-hidden" value={usageCode} readOnly />
       </DemoBlock>
     </div>
   );

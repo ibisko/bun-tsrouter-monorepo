@@ -1,16 +1,12 @@
-import { javascript } from '@codemirror/lang-javascript';
 import { Button, useInitial } from '@packages/ui';
 import { useState } from 'react';
 import { IconSvg } from './IconSvg';
 import { IconifyApi } from './api';
 import { ElShoppingCartSign } from '@packages/icons';
-import { CodemirrorEditor } from '@/components/CodemirrorEditor';
+import { TsxCodemirrorEditor } from '@/components/CodemirrorEditor/TsxCodemirrorEditor';
 import { toast } from 'sonner';
 import { camelCase } from 'lodash-es';
 import { Api } from '@/api';
-
-// 生成的图标组件是完整的 tsx 文件，按整份文件高亮
-const fileExtensions = [javascript({ jsx: true, typescript: true })];
 
 type IconEditorProps = {
   name: string;
@@ -63,11 +59,10 @@ export const IconEditor = ({ name, body, top, left, width, height, sign, animate
           </div>
         </div>
 
-        <CodemirrorEditor
+        <TsxCodemirrorEditor
           className="flex-1 xl:w-[60vw] not-xl:w-[80vw] min-h-80 max-h-120 overflow-hidden rounded-md border"
           value={code}
           readOnly
-          extensions={fileExtensions}
         />
       </div>
 

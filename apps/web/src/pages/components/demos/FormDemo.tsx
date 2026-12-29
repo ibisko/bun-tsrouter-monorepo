@@ -1,5 +1,4 @@
-import { CodemirrorEditor } from '@/components/CodemirrorEditor';
-import { javascript } from '@codemirror/lang-javascript';
+import { TsxCodemirrorEditor } from '@/components/CodemirrorEditor/TsxCodemirrorEditor';
 import { Button, Form, FormErrorMessage, Input } from '@packages/ui';
 import { useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
@@ -171,23 +170,13 @@ const ControllerForm = () => {
 export const FormDemo = () => (
   <div className="flex flex-col gap-4">
     <DemoBlock title="Form.Input 等" className="flex-col items-stretch gap-3">
-      <CodemirrorEditor
-        className="w-full overflow-hidden"
-        height="auto"
-        value={fieldsCode}
-        extensions={[javascript({ jsx: true, typescript: true })]}
-      />
+      <TsxCodemirrorEditor className="w-full overflow-hidden" value={fieldsCode} readOnly />
 
       <FieldsForm />
     </DemoBlock>
 
     <DemoBlock title="自己写 Controller" className="flex-col items-stretch gap-3">
-      <CodemirrorEditor
-        className="w-full overflow-hidden"
-        height="auto"
-        value={controllerCode}
-        extensions={[javascript({ jsx: true, typescript: true })]}
-      />
+      <TsxCodemirrorEditor className="w-full overflow-hidden" value={controllerCode} readOnly />
       <ControllerForm />
     </DemoBlock>
   </div>

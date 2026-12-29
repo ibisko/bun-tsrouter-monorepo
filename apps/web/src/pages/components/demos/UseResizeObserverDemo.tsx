@@ -1,5 +1,4 @@
-import { CodemirrorEditor } from '@/components/CodemirrorEditor';
-import { javascript } from '@codemirror/lang-javascript';
+import { TsxCodemirrorEditor } from '@/components/CodemirrorEditor/TsxCodemirrorEditor';
 import { useResizeObserver } from '@packages/ui';
 import { useRef, useState } from 'react';
 import { DemoBlock } from '../showcase';
@@ -31,7 +30,7 @@ export const UseResizeObserverDemo = () => {
 
   return (
     <DemoBlock title="用法" className="flex-col items-stretch gap-3">
-      <CodemirrorEditor className="w-full overflow-hidden" height="auto" value={code} extensions={[javascript({ jsx: true, typescript: true })]} />
+      <TsxCodemirrorEditor className="w-full overflow-hidden" value={code} readOnly />
       <div ref={boxRef} className="h-24 w-48 resize overflow-auto rounded-lg border border-dashed p-3 text-sm">
         拖动右下角改变尺寸
         <div className="mt-1 text-muted-foreground">
