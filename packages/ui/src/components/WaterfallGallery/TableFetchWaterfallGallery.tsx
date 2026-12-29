@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import type { TableResponse } from '@packages/utils/types';
+import type { MaybePromise, TableResponse } from '@packages/utils/types';
 import { WaterfallGallery, type WaterfallGalleryProps } from '.';
 import { useReachBottom } from './useReachBottom';
 import { EosIconsThreeDotsLoading } from '@packages/icons';
@@ -11,7 +11,7 @@ type TableRequest = {
 
 type TableFetchWaterfallGalleryProps<T> = Omit<WaterfallGalleryProps<T>, 'data' | 'foot'> & {
   take?: number;
-  api: (param: TableRequest) => Promise<TableResponse<T>>;
+  api: (param: TableRequest) => MaybePromise<TableResponse<T>>;
 };
 
 export const TableFetchWaterfallGallery = <T = any,>({ take = 30, api, render, keyField, ...props }: TableFetchWaterfallGalleryProps<T>) => {
