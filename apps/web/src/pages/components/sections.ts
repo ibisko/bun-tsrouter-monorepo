@@ -54,6 +54,7 @@ import { TsRouterConnectionDemo } from './demos/TsRouterConnectionDemo';
 import tsRouterConnectionCode from './demos/TsRouterConnectionDemo.tsx?raw';
 import { TsRouterBasicDemo } from './demos/TsRouterBasicDemo';
 import { TsRouterDownloadDemo } from './demos/TsRouterDownloadDemo';
+import { TsRouterLoggerDemo } from './demos/TsRouterLoggerDemo';
 import { TsRouterOptionsDemo } from './demos/TsRouterOptionsDemo';
 import { TsRouterPostFormDataDemo } from './demos/TsRouterPostFormDataDemo';
 import { TsRouterPutFileDemo } from './demos/TsRouterPutFileDemo';
@@ -137,6 +138,13 @@ export const sectionGroups: SectionGroup[] = [
         description:
           'api/index.ts 里 new TsRouter 只用了 baseUrl 和 prefix，这里把其余四个参数逐个过一遍：超时、公共请求头、401 时刷新凭证、出错回调。每个参数下面是关键写法，可以直接试。它们只管 HTTP 请求，WebSocket 用不上。需要后端在跑。',
         Demo: TsRouterOptionsDemo,
+      },
+      {
+        id: 'tsrouter-logger',
+        title: '日志',
+        description:
+          '后端的日志：每个请求自带一个 logger，service 里直接记；请求本身和出错框架已经记好了。点了按钮，去跑着 pnpm run dev 的终端里看。需要后端在跑。',
+        Demo: TsRouterLoggerDemo,
       },
     ],
   },
