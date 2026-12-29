@@ -1,75 +1,67 @@
+// use prisma-8
+enum IconSetTagType {
+  @@type("sqlite/text@1")
+  category = "category"
+  tag = "tag"
+}
+
 model IconSet {
-    id         Int       @id @default(autoincrement())
-    created_at DateTime  @default(now())
-    updated_at DateTime  @updatedAt
-    deleted_at DateTime?
+  prefix        String                   @id
+  name          String
+  sha           String
+  version       String?
+  palette       Boolean // 调色板
+  hidden        Boolean
+  last_modified DateTime?
+  samples       Json
 
-    filename String
-    sha      String
+  icons         Icon[]
+  relationships IconSetTagRelationship[]
 
-    prefix String @unique
-
-    samples Json
-    palette Boolean // 调色板
-
-    // info 数据
-    last_modified DateTime?
-    hidden        Boolean?
-    name          String
-    version       String?
-
-    icons             Icon[]
-    tag_relationships IconSetTagRelationship[]
+  @@map("icon_set")
 }
 
 model Icon {
-    id         Int       @id @default(autoincrement())
-    created_at DateTime  @default(now())
-    updated_at DateTime  @updatedAt
-    deleted_at DateTime?
+  id       String   @id // prefix:name
+  prefix   String
+  name     String
+  pid      String?
+  body     String? // 别名不存，取 pid 指向的源图标
 
-    name String
-    body String?
-    pid  Int? // 采用aliase时候，拿的源icon的body，这样能有效避免重复
+  top      Int?
+  left     Int?
+  width    Int?
+  height   Int?
+  h_flip   Boolean?
+  v_flip   Boolean?
+  animate  Boolean?
 
-    top    Int?
-    left   Int?
-    width  Int?
-    height Int?
+  icon_set IconSet  @relation(fields: [prefix], references: [prefix], onDelete: Cascade)
+  parent   Icon?    @relation("IconAlias", fields: [pid], references: [id], onDelete: Cascade)
+  aliases  Icon[]   @relation("IconAlias")
 
-    h_flip  Boolean?
-    v_flip  Boolean?
-    animate Boolean?
-
-    icon_set_id Int
-    icon_set    IconSet @relation(fields: [icon_set_id], references: [id])
-
-    @@unique([icon_set_id, name])
-    @@index([name])
+  @@index([name])
+  @@map("icon")
 }
 
 model IconSetTag {
-    id         Int      @id @default(autoincrement())
-    created_at DateTime @default(now())
-    updated_at DateTime @updatedAt
+  name          String
+  type          IconSetTagType
 
-    name String
-    type String // category, tags
+  relationships IconSetTagRelationship[]
 
-    tag_relationships IconSetTagRelationship[]
-
-    @@unique([name, type])
+  @@id([name, type])
+  @@map("icon_set_tag")
 }
 
 model IconSetTagRelationship {
-    id         Int      @id @default(autoincrement())
-    created_at DateTime @default(now())
+  icon_set_prefix String
+  tag_name        String
+  tag_type        IconSetTagType
 
-    icon_set_id     Int
-    icon_set_tag_id Int
+  icon_set        IconSet        @relation(fields: [icon_set_prefix], references: [prefix], onDelete: Cascade)
+  tag             IconSetTag     @relation(fields: [tag_name, tag_type], references: [name, type], onDelete: Cascade)
 
-    icon_set     IconSet    @relation(fields: [icon_set_id], references: [id])
-    icon_set_tag IconSetTag @relation(fields: [icon_set_tag_id], references: [id])
-
-    @@unique([icon_set_id, icon_set_tag_id])
+  @@id([icon_set_prefix, tag_name, tag_type])
+  @@map("icon_set_tag_relationship")
 }

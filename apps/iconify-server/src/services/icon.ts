@@ -1,143 +1,84 @@
 import z from 'zod';
-import prisma from '@/database/prisma';
-import { Icon, type Prisma } from '@prisma/generated/client';
+import db from '@/database/prisma';
+import type { Models } from '@prisma/generated/contract.d';
+import { or } from '@prisma/orm-sqlite/orm-client';
 import { procedure } from '@packages/tsrouter/server';
 import { skipTaskTableSchema } from '@packages/utils/server';
-import { IconFindManyArgs } from '@prisma/generated/models';
-import { omit } from 'lodash-es';
 import { checkSvgIsAnimation } from '@packages/icons/server';
 
-const select: IconFindManyArgs['select'] = {
-  // created_at: true,
-  // updated_at: true,
+type IconCollection = typeof db.orm.Icon;
 
-  id: true,
-  name: true,
-  body: true,
-  pid: true,
+/** 列表和详情共用的字段；body 不在里面，列表用不上 */
+const listFields = ['id', 'name', 'pid', 'prefix', 'top', 'left', 'width', 'height', 'h_flip', 'v_flip', 'animate'] as const;
 
-  top: true,
-  left: true,
-  width: true,
-  height: true,
+/** 列表查询，别名带上它指向的父项（不取父项的 body）；icon 列表优化不要 body */
+const listQuery = (icons: IconCollection) => icons.select(...listFields).include('parent', parent => parent.select(...listFields));
 
-  h_flip: true,
-  v_flip: true,
-  animate: true,
+/** 比 listQuery 多一个 body，父项的也取 */
+const infoQuery = (icons: IconCollection) => icons.select(...listFields, 'body').include('parent', parent => parent.select(...listFields, 'body'));
 
-  icon_set: {
-    select: {
-      id: true,
-      prefix: true,
-    },
-  },
-};
-
-/** 组装基础返回字段；target 为别名指向的父项，item 缺省的字段回落取父项值（body 由调用方自行补充） */
-function buildIconData(item: IconRecord, target?: Omit<IconRecord, 'icon_set'>) {
-  const base = target ?? item;
+/** 组装基础返回字段；parent 为别名指向的父项，item 缺省的字段回落取父项值（body 由调用方自行补充） */
+function buildIconData(item: IconRecord, parent: IconBase = item) {
   return {
-    id: base.id,
+    id: item.id,
     ...(item.pid ? { pid: item.pid } : {}),
-    prefix: item.icon_set.prefix,
+    prefix: item.prefix,
     name: item.name,
-    top: item.top ?? base.top!,
-    left: item.left ?? base.left!,
-    width: item.width ?? base.width!,
-    height: item.height ?? base.height!,
-    h_flip: item.h_flip ?? base.h_flip ?? undefined,
-    v_flip: item.v_flip ?? base.v_flip ?? undefined,
-    animate: item.animate ?? base.animate ?? undefined,
+    top: item.top ?? parent.top!,
+    left: item.left ?? parent.left!,
+    width: item.width ?? parent.width!,
+    height: item.height ?? parent.height!,
+    h_flip: item.h_flip ?? parent.h_flip ?? undefined,
+    v_flip: item.v_flip ?? parent.v_flip ?? undefined,
+    animate: item.animate ?? parent.animate ?? undefined,
   };
 }
 
 const searchIconSchema = skipTaskTableSchema.extend({
   kw: z.string(),
-  iconSets: z.array(z.number()).optional(),
-  categoryId: z.number().nullish(),
-  tags: z.array(z.number()).optional(),
+  iconSets: z.array(z.string()).optional(),
+  categoryId: z.string().nullish(),
+  tags: z.array(z.string()).optional(),
   palette: z.boolean().optional(),
 });
 
 const listIcons = procedure.post(searchIconSchema, async ({ skip, take, kw, iconSets = [], categoryId, tags = [], palette }) => {
-  const whereAND: Prisma.IconWhereInput[] = [];
-  const iconSetWhereAND: Prisma.IconSetWhereInput[] = [];
+  let icons: IconCollection = db.orm.Icon;
 
   if (iconSets.length) {
-    whereAND.push({
-      icon_set_id: {
-        in: iconSets,
-      },
-    });
+    icons = icons.where(icon => icon.prefix.in(iconSets));
+  }
+
+  if (palette !== undefined) {
+    icons = icons.where(icon => icon.icon_set.some({ palette }));
   }
 
   if (categoryId) {
-    iconSetWhereAND.push({
-      tag_relationships: {
-        some: {
-          icon_set_tag_id: categoryId,
-        },
-      },
-    });
+    icons = icons.where(icon => icon.icon_set.some(iconSet => iconSet.relationships.some({ tag_name: categoryId, tag_type: 'category' })));
   }
 
-  if (tags.length) {
-    const tagConditions = tags.map(id => ({
-      tag_relationships: {
-        some: {
-          icon_set_tag: { type: 'tag', id },
-        },
-      },
-    }));
-    iconSetWhereAND.push(...tagConditions);
+  for (const name of tags) {
+    icons = icons.where(icon => icon.icon_set.some(iconSet => iconSet.relationships.some({ tag_name: name, tag_type: 'tag' })));
   }
 
-  whereAND.push({
-    icon_set: { palette },
-  });
+  const words = kw
+    .trim()
+    .split(/[\s-]+/)
+    .filter(Boolean);
 
-  if (iconSetWhereAND.length) {
-    whereAND.push({
-      icon_set: { AND: iconSetWhereAND },
-    });
+  for (const word of words) {
+    icons = icons.where(icon => or(icon.name.eq(word), icon.name.like(`${word}-%`), icon.name.like(`%-${word}-%`), icon.name.like(`%-${word}`)));
   }
 
-  const where: Prisma.IconWhereInput = {
-    deleted_at: null,
-    AND: whereAND,
-  };
+  const { total } = await icons.aggregate(a => ({ total: a.count() }));
+  const rows = await listQuery(icons)
+    .orderBy(icon => icon.id.asc()) // 不写的话顺序由查询计划决定
+    .offset(skip)
+    .limit(take)
+    .all();
 
-  if (kw) {
-    const words = kw
-      .trim()
-      .split(/[\s-]+/)
-      .filter(Boolean);
-
-    whereAND.push(
-      ...words.map(word => ({
-        OR: [{ name: word }, { name: { startsWith: `${word}-` } }, { name: { contains: `-${word}-` } }, { name: { endsWith: `-${word}` } }],
-      })),
-    );
-  }
-
-  const listSelect = omit(select, 'body'); // icon列表优化不要 body
-  const total = await prisma.icon.count({ where });
-  const rows = await prisma.icon.findMany({ select: listSelect, where, skip, take });
-
-  const aliasIds = rows.filter(item => item.pid).map(item => item.pid!);
-  const aliasIcons = await prisma.icon.findMany({
-    select: listSelect,
-    where: { id: { in: aliasIds }, deleted_at: null },
-  });
-  const aliasIconMap = new Map(aliasIcons.map(item => [item.id, item]));
-
-  const data: Omit<IconInfo, 'body' | 'pid'>[] = [];
-
-  rows.forEach(item => {
-    const target = item.pid ? aliasIconMap.get(item.pid) : undefined;
-    if (item.pid && !target) return;
-    data.push(buildIconData(item, target));
-  });
+  // 外键保证了有 pid 就有 parent
+  const data: Omit<IconInfo, 'body' | 'pid'>[] = rows.map(item => buildIconData(item, item.parent ?? undefined));
 
   return {
     skip,
@@ -150,32 +91,19 @@ const listIcons = procedure.post(searchIconSchema, async ({ skip, take, kw, icon
 /** 这里仅从库里查 */
 const getIconsInfo = procedure.post(
   z.object({
-    icons: z.array(z.number()),
+    icons: z.array(z.string()),
   }),
   async ({ icons }) => {
-    const where: Prisma.IconWhereInput = {
-      id: { in: icons },
-      deleted_at: null,
-    };
-    const rows = await prisma.icon.findMany({ select, where });
+    const rows = await infoQuery(db.orm.Icon.where(icon => icon.id.in(icons))).all();
 
-    const aliasIds = rows.filter(item => item.pid).map(item => item.pid!);
-    const aliasIcons = await prisma.icon.findMany({
-      select,
-      where: { id: { in: aliasIds }, deleted_at: null },
-    });
-    const aliasIconMap = new Map(aliasIcons.map(item => [item.id, item]));
-
-    const data: IconInfo[] = [];
-
-    rows.forEach(item => {
-      const target = item.pid ? aliasIconMap.get(item.pid) : undefined;
-      if (item.pid && !target) return;
-      data.push({
-        ...buildIconData(item, target),
-        body: (target ?? item).body!,
-        animate: checkSvgIsAnimation((target ?? item).body!),
-      });
+    const data: IconInfo[] = rows.map(item => {
+      const parent = item.parent ?? undefined;
+      const body = (parent ?? item).body!;
+      return {
+        ...buildIconData(item, parent),
+        body,
+        animate: checkSvgIsAnimation(body),
+      };
     });
 
     return data;
@@ -188,8 +116,8 @@ export const iconRouter = {
 };
 
 type IconInfo = {
-  id: number;
-  pid?: number;
+  id: string;
+  pid?: string;
 
   name: string;
   body: string;
@@ -205,6 +133,8 @@ type IconInfo = {
   prefix: string;
 };
 
-type IconRecord = Pick<Icon, 'id' | 'name' | 'pid' | 'top' | 'left' | 'width' | 'height' | 'h_flip' | 'v_flip' | 'animate'> & {
-  icon_set: { prefix: string };
+type IconBase = Pick<Models.Icon, (typeof listFields)[number]>;
+
+type IconRecord = IconBase & {
+  parent: IconBase | null; // include 的类型里带着 null
 };

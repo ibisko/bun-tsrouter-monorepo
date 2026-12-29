@@ -1,0 +1,840 @@
+{
+  "formatVersion": 1,
+  "targetFamily": "sql",
+  "target": "sqlite",
+  "profileHash": "18f481f0f256e22f00c7ad49d5fc2e43859a46cbdcd532805eb8eb742ba9962d",
+  "roots": {
+    "icon": {
+      "model": "Icon",
+      "namespace": "unbound"
+    },
+    "icon_set": {
+      "model": "IconSet",
+      "namespace": "unbound"
+    },
+    "icon_set_tag": {
+      "model": "IconSetTag",
+      "namespace": "unbound"
+    },
+    "icon_set_tag_relationship": {
+      "model": "IconSetTagRelationship",
+      "namespace": "unbound"
+    }
+  },
+  "domain": {
+    "namespaces": {
+      "unbound": {
+        "enum": {
+          "IconSetTagType": {
+            "codecId": "sqlite/text@1",
+            "members": [
+              {
+                "name": "category",
+                "value": "category"
+              },
+              {
+                "name": "tag",
+                "value": "tag"
+              }
+            ]
+          }
+        },
+        "models": {
+          "Icon": {
+            "fields": {
+              "animate": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sqlite/boolean@1",
+                  "kind": "scalar"
+                }
+              },
+              "body": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "h_flip": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sqlite/boolean@1",
+                  "kind": "scalar"
+                }
+              },
+              "height": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sqlite/integer@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "left": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sqlite/integer@1",
+                  "kind": "scalar"
+                }
+              },
+              "name": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "pid": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "prefix": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "top": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sqlite/integer@1",
+                  "kind": "scalar"
+                }
+              },
+              "v_flip": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sqlite/boolean@1",
+                  "kind": "scalar"
+                }
+              },
+              "width": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sqlite/integer@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "aliases": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "pid"
+                  ]
+                },
+                "to": {
+                  "model": "Icon",
+                  "namespace": "unbound"
+                }
+              },
+              "icon_set": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "prefix"
+                  ],
+                  "targetFields": [
+                    "prefix"
+                  ]
+                },
+                "to": {
+                  "model": "IconSet",
+                  "namespace": "unbound"
+                }
+              },
+              "parent": {
+                "cardinality": "N:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "pid"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Icon",
+                  "namespace": "unbound"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "animate": {
+                  "column": "animate"
+                },
+                "body": {
+                  "column": "body"
+                },
+                "h_flip": {
+                  "column": "h_flip"
+                },
+                "height": {
+                  "column": "height"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "left": {
+                  "column": "left"
+                },
+                "name": {
+                  "column": "name"
+                },
+                "pid": {
+                  "column": "pid"
+                },
+                "prefix": {
+                  "column": "prefix"
+                },
+                "top": {
+                  "column": "top"
+                },
+                "v_flip": {
+                  "column": "v_flip"
+                },
+                "width": {
+                  "column": "width"
+                }
+              },
+              "namespaceId": "unbound",
+              "table": "icon"
+            }
+          },
+          "IconSet": {
+            "fields": {
+              "hidden": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/boolean@1",
+                  "kind": "scalar"
+                }
+              },
+              "last_modified": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sqlite/datetime@1",
+                  "kind": "scalar"
+                }
+              },
+              "name": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "palette": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/boolean@1",
+                  "kind": "scalar"
+                }
+              },
+              "prefix": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "samples": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/json@1",
+                  "kind": "scalar"
+                }
+              },
+              "sha": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "version": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "icons": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "prefix"
+                  ],
+                  "targetFields": [
+                    "prefix"
+                  ]
+                },
+                "to": {
+                  "model": "Icon",
+                  "namespace": "unbound"
+                }
+              },
+              "relationships": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "prefix"
+                  ],
+                  "targetFields": [
+                    "icon_set_prefix"
+                  ]
+                },
+                "to": {
+                  "model": "IconSetTagRelationship",
+                  "namespace": "unbound"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "hidden": {
+                  "column": "hidden"
+                },
+                "last_modified": {
+                  "column": "last_modified"
+                },
+                "name": {
+                  "column": "name"
+                },
+                "palette": {
+                  "column": "palette"
+                },
+                "prefix": {
+                  "column": "prefix"
+                },
+                "samples": {
+                  "column": "samples"
+                },
+                "sha": {
+                  "column": "sha"
+                },
+                "version": {
+                  "column": "version"
+                }
+              },
+              "namespaceId": "unbound",
+              "table": "icon_set"
+            }
+          },
+          "IconSetTag": {
+            "fields": {
+              "name": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "type": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "IconSetTagType",
+                  "namespaceId": "unbound",
+                  "plane": "domain"
+                }
+              }
+            },
+            "relations": {
+              "relationships": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "name",
+                    "type"
+                  ],
+                  "targetFields": [
+                    "tag_name",
+                    "tag_type"
+                  ]
+                },
+                "to": {
+                  "model": "IconSetTagRelationship",
+                  "namespace": "unbound"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "name": {
+                  "column": "name"
+                },
+                "type": {
+                  "column": "type"
+                }
+              },
+              "namespaceId": "unbound",
+              "table": "icon_set_tag"
+            }
+          },
+          "IconSetTagRelationship": {
+            "fields": {
+              "icon_set_prefix": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "tag_name": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "tag_type": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "IconSetTagType",
+                  "namespaceId": "unbound",
+                  "plane": "domain"
+                }
+              }
+            },
+            "relations": {
+              "icon_set": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "icon_set_prefix"
+                  ],
+                  "targetFields": [
+                    "prefix"
+                  ]
+                },
+                "to": {
+                  "model": "IconSet",
+                  "namespace": "unbound"
+                }
+              },
+              "tag": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "tag_name",
+                    "tag_type"
+                  ],
+                  "targetFields": [
+                    "name",
+                    "type"
+                  ]
+                },
+                "to": {
+                  "model": "IconSetTag",
+                  "namespace": "unbound"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "icon_set_prefix": {
+                  "column": "icon_set_prefix"
+                },
+                "tag_name": {
+                  "column": "tag_name"
+                },
+                "tag_type": {
+                  "column": "tag_type"
+                }
+              },
+              "namespaceId": "unbound",
+              "table": "icon_set_tag_relationship"
+            }
+          }
+        }
+      }
+    }
+  },
+  "storage": {
+    "namespaces": {
+      "unbound": {
+        "entries": {
+          "table": {
+            "icon": {
+              "columns": {
+                "animate": {
+                  "codecId": "sqlite/boolean@1",
+                  "dataType": "sqlite/boolean",
+                  "nullable": true
+                },
+                "body": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": true
+                },
+                "h_flip": {
+                  "codecId": "sqlite/boolean@1",
+                  "dataType": "sqlite/boolean",
+                  "nullable": true
+                },
+                "height": {
+                  "codecId": "sqlite/integer@1",
+                  "dataType": "sqlite/integer",
+                  "nullable": true
+                },
+                "id": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": false
+                },
+                "left": {
+                  "codecId": "sqlite/integer@1",
+                  "dataType": "sqlite/integer",
+                  "nullable": true
+                },
+                "name": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": false
+                },
+                "pid": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": true
+                },
+                "prefix": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": false
+                },
+                "top": {
+                  "codecId": "sqlite/integer@1",
+                  "dataType": "sqlite/integer",
+                  "nullable": true
+                },
+                "v_flip": {
+                  "codecId": "sqlite/boolean@1",
+                  "dataType": "sqlite/boolean",
+                  "nullable": true
+                },
+                "width": {
+                  "codecId": "sqlite/integer@1",
+                  "dataType": "sqlite/integer",
+                  "nullable": true
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "icon_pid_idx_1f49d342"
+                  },
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "pid"
+                    ],
+                    "namespaceId": "unbound",
+                    "tableName": "icon"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "unbound",
+                    "tableName": "icon"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "icon_prefix_idx_538f88d0"
+                  },
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "prefix"
+                    ],
+                    "namespaceId": "unbound",
+                    "tableName": "icon"
+                  },
+                  "target": {
+                    "columns": [
+                      "prefix"
+                    ],
+                    "namespaceId": "unbound",
+                    "tableName": "icon_set"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "name"
+                  ],
+                  "name": "icon_name_idx_ce87e6ba",
+                  "prefix": "icon_name_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "pid"
+                  ],
+                  "name": "icon_pid_idx_1f49d342",
+                  "prefix": "icon_pid_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "prefix"
+                  ],
+                  "name": "icon_prefix_idx_538f88d0",
+                  "prefix": "icon_prefix_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": []
+            },
+            "icon_set": {
+              "columns": {
+                "hidden": {
+                  "codecId": "sqlite/boolean@1",
+                  "dataType": "sqlite/boolean",
+                  "nullable": false
+                },
+                "last_modified": {
+                  "codecId": "sqlite/datetime@1",
+                  "dataType": "sqlite/datetime",
+                  "nullable": true
+                },
+                "name": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": false
+                },
+                "palette": {
+                  "codecId": "sqlite/boolean@1",
+                  "dataType": "sqlite/boolean",
+                  "nullable": false
+                },
+                "prefix": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": false
+                },
+                "samples": {
+                  "codecId": "sqlite/json@1",
+                  "dataType": "sqlite/json",
+                  "nullable": false
+                },
+                "sha": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": false
+                },
+                "version": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": true
+                }
+              },
+              "foreignKeys": [],
+              "indexes": [],
+              "primaryKey": {
+                "columns": [
+                  "prefix"
+                ]
+              },
+              "uniques": []
+            },
+            "icon_set_tag": {
+              "columns": {
+                "name": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": false
+                },
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": false,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "IconSetTagType",
+                    "namespaceId": "unbound",
+                    "plane": "storage"
+                  }
+                }
+              },
+              "foreignKeys": [],
+              "indexes": [],
+              "primaryKey": {
+                "columns": [
+                  "name",
+                  "type"
+                ]
+              },
+              "uniques": []
+            },
+            "icon_set_tag_relationship": {
+              "columns": {
+                "icon_set_prefix": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": false
+                },
+                "tag_name": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": false
+                },
+                "tag_type": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": false,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "IconSetTagType",
+                    "namespaceId": "unbound",
+                    "plane": "storage"
+                  }
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "icon_set_tag_relationship_icon_set_prefix_idx_140354e9"
+                  },
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "icon_set_prefix"
+                    ],
+                    "namespaceId": "unbound",
+                    "tableName": "icon_set_tag_relationship"
+                  },
+                  "target": {
+                    "columns": [
+                      "prefix"
+                    ],
+                    "namespaceId": "unbound",
+                    "tableName": "icon_set"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "icon_set_tag_relationship_tag_name_tag_type_idx_3f4b99fb"
+                  },
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "tag_name",
+                      "tag_type"
+                    ],
+                    "namespaceId": "unbound",
+                    "tableName": "icon_set_tag_relationship"
+                  },
+                  "target": {
+                    "columns": [
+                      "name",
+                      "type"
+                    ],
+                    "namespaceId": "unbound",
+                    "tableName": "icon_set_tag"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "icon_set_prefix"
+                  ],
+                  "name": "icon_set_tag_relationship_icon_set_prefix_idx_140354e9",
+                  "prefix": "icon_set_tag_relationship_icon_set_prefix_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "tag_name",
+                    "tag_type"
+                  ],
+                  "name": "icon_set_tag_relationship_tag_name_tag_type_idx_3f4b99fb",
+                  "prefix": "icon_set_tag_relationship_tag_name_tag_type_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "icon_set_prefix",
+                  "tag_name",
+                  "tag_type"
+                ]
+              },
+              "uniques": []
+            }
+          },
+          "valueSet": {
+            "IconSetTagType": {
+              "kind": "valueSet",
+              "values": [
+                "category",
+                "tag"
+              ]
+            }
+          }
+        },
+        "id": "unbound"
+      }
+    },
+    "storageHash": "5bed681f62ec8639809f9dd053593df2d2f3542eda55d5b402c1da711db093d1"
+  },
+  "requiredCapabilities": [
+    "conn.interactiveTransactions",
+    "db.fullJoin",
+    "db.insertOnConflictSkip",
+    "db.insertOnConflictTarget",
+    "db.insertOnConflictWithoutTarget",
+    "db.jsonAgg",
+    "db.jsonAggWithoutTruncation",
+    "db.outerReferencesInDerivedTables",
+    "db.returning",
+    "db.rightJoin"
+  ],
+  "extensions": {},
+  "meta": {},
+  "_generated": {
+    "warning": "⚠️  GENERATED FILE - DO NOT EDIT",
+    "message": "This file is automatically generated by \"prisma contract emit\".",
+    "regenerate": "To regenerate, run: prisma contract emit"
+  }
+}

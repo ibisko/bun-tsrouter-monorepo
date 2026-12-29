@@ -1,5 +1,5 @@
 import pLimit from 'p-limit';
-import prisma from '@/database/prisma';
+import db from '@/database/prisma';
 import { retryHandle } from '@packages/utils';
 import { fetchAllIconSet, fetchIconSet, type SyncIconSetsItem } from './fetchIconSet';
 import { saveIconSet } from './saveIconSet';
@@ -17,9 +17,8 @@ export const syncIconSets = async () => {
   let countAdd = 0;
 
   const handle = async (item: SyncIconSetsItem) => {
-    const target = await prisma.iconSet.findFirst({
-      where: { filename: item.name },
-    });
+    const prefix = item.name.replace(/\.json$/, ''); // 上游的文件名就是 prefix：mdi.json
+    const target = await db.orm.IconSet.where({ prefix }).first();
 
     if (target?.sha === item.sha) return;
 
@@ -32,7 +31,7 @@ export const syncIconSets = async () => {
     }
 
     const res = await retryHandle(() => fetchIconSet(item.name));
-    await plimitWrite(() => saveIconSet(res, item.name, item.sha));
+    await plimitWrite(() => saveIconSet(res, item.sha));
   };
 
   await Promise.all(
@@ -50,5 +49,5 @@ export const syncIconSets = async () => {
 
   if (!countUpdate && !countAdd) console.log('今日无更新');
   if (countAdd) console.log('新增:', countAdd);
-  if (countUpdate) console.log('更新:', countAdd);
+  if (countUpdate) console.log('更新:', countUpdate);
 };

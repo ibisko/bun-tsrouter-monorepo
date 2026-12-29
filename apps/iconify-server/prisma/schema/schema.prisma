@@ -1,8 +1,6 @@
-datasource db {
-  provider = "sqlite"
-}
+// use prisma-8
 
-generator client {
-  provider = "prisma-client"
-  output   = "../generated"
+capabilities {
+  +sqlite3_39
+  +sqliteDriver
 }

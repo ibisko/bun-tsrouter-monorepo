@@ -1,7 +1,6 @@
 import { mainWhiteListRouter } from './router/tsrouter';
 import { runCron } from './services/cron';
 export type { AppRouter } from './router/tsrouter';
-export * from '@prisma/generated/enums';
 
 async function createServer() {
   const server = Bun.serve({

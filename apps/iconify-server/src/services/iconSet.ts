@@ -1,76 +1,57 @@
 import z from 'zod';
-import prisma from '@/database/prisma';
+import db from '@/database/prisma';
 import { procedure } from '@packages/tsrouter/server';
 import { skipTaskTableSchema } from '@packages/utils/server';
-import { Prisma } from '@prisma/generated/client';
+import { and, or } from '@prisma/orm-sqlite/orm-client';
 
 const listIconSetsSchema = skipTaskTableSchema.extend({
   kw: z.string().optional(),
-  categoryId: z.number().optional(),
-  tags: z.array(z.number()).optional(),
+  categoryId: z.string().optional(),
+  tags: z.array(z.string()).optional(),
   palette: z.boolean().optional(),
 });
 
 const listIconSets = procedure.post(listIconSetsSchema, async ({ skip, take, kw, categoryId, tags, palette }) => {
-  const iconSetWhereAND: Prisma.IconSetWhereInput[] = [];
+  let iconSets = db.orm.IconSet.where({ hidden: false });
+
+  if (palette !== undefined) {
+    iconSets = iconSets.where({ palette });
+  }
+
   if (categoryId) {
-    iconSetWhereAND.push({
-      tag_relationships: {
-        some: {
-          icon_set_tag_id: categoryId,
-        },
-      },
-    });
+    iconSets = iconSets.where(iconSet => iconSet.relationships.some({ tag_name: categoryId, tag_type: 'category' }));
   }
 
-  if (tags?.length) {
-    const target = tags.map(id => ({
-      tag_relationships: {
-        some: {
-          icon_set_tag: {
-            type: 'tag',
-            id: id,
-          },
-        },
-      },
-    }));
-    iconSetWhereAND.push(...target);
+  for (const name of tags ?? []) {
+    iconSets = iconSets.where(iconSet => iconSet.relationships.some({ tag_name: name, tag_type: 'tag' }));
   }
 
-  const where: Prisma.IconSetWhereInput = {
-    deleted_at: null,
-    palette: palette,
-    hidden: null,
-  };
+  const keyword = kw?.trim();
+  if (keyword) {
+    const words = keyword.split(/[\s-]+/).filter(Boolean);
 
-  if (kw) {
-    const words = kw
-      .trim()
-      .split(/[\s-]+/)
-      .filter(Boolean);
-
-    where.OR = [
-      {
-        AND: words.map(word => ({ name: { contains: word } })),
-      },
-      {
-        AND: words.map(word => ({ prefix: { contains: word } })),
-      },
-    ];
+    iconSets = iconSets.where(iconSet =>
+      or(and(...words.map(word => iconSet.name.like(`%${word}%`))), and(...words.map(word => iconSet.prefix.like(`%${word}%`)))),
+    );
   }
 
-  if (iconSetWhereAND.length) {
-    where.AND = iconSetWhereAND;
-  }
+  const { total } = await iconSets.aggregate(a => ({ total: a.count() }));
+  // select 把字段写全并保持这个顺序：不写的话，返回的字段会按存储列的字母序排
+  const rows = await iconSets
+    .select('prefix', 'name', 'version', 'palette', 'last_modified', 'sha', 'samples')
+    .include('icons', icons => icons.count())
+    .include('relationships', relationships => relationships.select('tag_name', 'tag_type').orderBy(rel => rel.tag_name.asc()))
+    .orderBy(iconSet => iconSet.prefix.asc()) // 不写的话是入库顺序，每次重新同步都不一样
+    .offset(skip)
+    .limit(take)
+    .all();
 
-  const data = await prisma.iconSet.findMany({
-    where: where,
-    skip,
-    take,
-    include: { _count: true, tag_relationships: { select: { icon_set_tag: true } } },
-  });
-
-  const total = await prisma.iconSet.count({ where: where });
+  const data = rows.map(({ icons, relationships, ...iconSet }) => ({
+    ...iconSet,
+    samples: iconSet.samples as string[], // 库里按 Json 存，实际是图标 id 列表；不收敛类型的话 d.mts 会带进一大堆 Prisma 的类型
+    _count: { icons },
+    tags: relationships.map(({ tag_name, tag_type }) => ({ name: tag_name, type: tag_type })),
+  }));
 
   return {
     skip,
@@ -85,7 +66,7 @@ const listTags = procedure.get(
     type: z.enum(['tag', 'category']),
   }),
   async ({ type }) => {
-    return await prisma.iconSetTag.findMany({ where: { type } });
+    return await db.orm.IconSetTag.select('name', 'type').where({ type }).orderBy(tag => tag.name.asc()).all();
   },
 );
 
