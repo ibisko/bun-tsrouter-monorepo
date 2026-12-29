@@ -1,7 +1,6 @@
 import { websocketHandler } from '@packages/tsrouter/server';
 import { mainRouter } from './router/tsrouter';
 export type { AppRouter } from './router/tsrouter';
-export * from '@prisma/generated/enums';
 
 async function createServer() {
   // 403 黑名单

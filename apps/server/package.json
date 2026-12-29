@@ -11,9 +11,9 @@
   "scripts": {
     "dev": "bun run ./src/main.ts",
     "test": "bun test",
-    "generate": "prisma generate",
-    "diff": "prisma migrate diff --from-config-datasource --to-schema ./prisma/schema --script -o diff.sql",
-    "execute": "prisma db execute --file diff.sql"
+    "generate": "bunx --bun prisma contract emit",
+    "diff": "bunx --bun prisma db update --dry-run --json | bun prisma/diff.ts",
+    "execute": "bun prisma/execute.ts && bunx --bun prisma db sign --no-advance-ref"
   },
   "keywords": [],
   "author": "",
