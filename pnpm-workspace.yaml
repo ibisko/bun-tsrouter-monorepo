@@ -1,12 +1,12 @@
 allowBuilds:
   '@parcel/watcher': true
-  '@prisma/engines': true
   '@swc/core': true
   esbuild: true
   prisma: true
 
 packages:
   - 'apps/*'
+  - '!apps/iconify-server'
   - 'packages/*'
 
 permissions:
