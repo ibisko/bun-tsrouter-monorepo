@@ -10,12 +10,12 @@ type IconSearchProps = {
   className?: string;
   searchKw: string;
   palette?: boolean;
-  currentCategoryId?: number | null;
-  currentTags: number[];
-  currentIconSetIds: number[];
+  currentCategoryId?: string | null;
+  currentTags: string[];
+  currentIconSets: string[];
 };
 
-export const IconSearch = ({ className, searchKw, palette, currentCategoryId, currentTags, currentIconSetIds, ...props }: IconSearchProps) => {
+export const IconSearch = ({ className, searchKw, palette, currentCategoryId, currentTags, currentIconSets, ...props }: IconSearchProps) => {
   return (
     <TableFetchWaterfallGallery<TableItem>
       {...props}
@@ -30,7 +30,7 @@ export const IconSearch = ({ className, searchKw, palette, currentCategoryId, cu
           palette: palette,
           categoryId: currentCategoryId,
           tags: currentTags,
-          iconSets: currentIconSetIds,
+          iconSets: currentIconSets,
         })
       }
       render={data => <SearchItem data={data} />}

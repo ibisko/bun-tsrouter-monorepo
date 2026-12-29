@@ -6,7 +6,7 @@ import { iconifyAction } from './action';
 
 type IconProps = {
   className?: string;
-  id?: number;
+  id?: string;
   fileName?: string;
   /** 列表接口已经带了尺寸时传进来：内容取回来之前先按它占位，格子一挂载就是最终高度 */
   box?: Pick<IconInfoData, 'top' | 'left' | 'width' | 'height' | 'animate'>;

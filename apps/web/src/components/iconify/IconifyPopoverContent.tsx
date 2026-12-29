@@ -17,22 +17,22 @@ export const IconifyPopoverContent = ({ className }: IconifyPopoverContentProps)
   const [searchIconSetInput, setSearchIconSetInput] = useState('');
   const [searchIconSetKw, setSearchIconSetKw] = useState('');
   const [palette, setPalette] = useLocalStorageState<boolean | undefined>(undefined, 'CURRENT_PALETTE');
-  const [categorys, setCategorys] = useState<{ label: string; value: number }[]>([]);
-  const [tags, setTags] = useState<{ label: string; value: number }[]>();
-  const [currentCategoryId, setCurrentCategory] = useLocalStorageState<number | undefined>(undefined, 'CURRENT_CATEGORYS');
-  const [currentTags, setCurrentTags] = useLocalStorageState<number[]>([], 'CURRENT_TAGS');
-  const [currentIconSetIds, setCurrentIconSetIds] = useLocalStorageState<{ id: number; name: string }[]>([], 'CURRENT_ICONSETID');
+  const [categorys, setCategorys] = useState<{ label: string; value: string }[]>([]);
+  const [tags, setTags] = useState<{ label: string; value: string }[]>();
+  const [currentCategoryId, setCurrentCategory] = useLocalStorageState<string | undefined>(undefined, 'CURRENT_CATEGORY');
+  const [currentTags, setCurrentTags] = useLocalStorageState<string[]>([], 'CURRENT_TAG_NAMES');
+  const [currentIconSets, setCurrentIconSets] = useLocalStorageState<{ prefix: string; name: string }[]>([], 'CURRENT_ICON_SETS');
 
   useInitial(async () => {
     const categorysRes = await IconifyApi.iconSet.listTags.get({ type: 'category' });
-    setCategorys(categorysRes.map(item => ({ label: item.name, value: item.id })));
+    setCategorys(categorysRes.map(item => ({ label: item.name, value: item.name })));
     const tagsRes = await IconifyApi.iconSet.listTags.get({ type: 'tag' });
-    setTags(tagsRes.map(item => ({ label: item.name, value: item.id })));
+    setTags(tagsRes.map(item => ({ label: item.name, value: item.name })));
   });
 
   const visibleIconSearch = useMemo(() => {
-    return !!searchKw || !!currentIconSetIds.length;
-  }, [searchKw, currentIconSetIds]);
+    return !!searchKw || !!currentIconSets.length;
+  }, [searchKw, currentIconSets]);
 
   return (
     <>
@@ -93,14 +93,14 @@ export const IconifyPopoverContent = ({ className }: IconifyPopoverContentProps)
               className="flex-1"
               currentCategoryId={currentCategoryId}
               currentTags={currentTags}
-              currentIconSetIds={currentIconSetIds}
+              currentIconSets={currentIconSets}
               palette={palette}
               kw={searchIconSetKw}
               onClick={data => {
-                if (currentIconSetIds.find(item => item.id === data.id)) {
-                  setCurrentIconSetIds(currentIconSetIds.filter(item => item.id !== data.id));
+                if (currentIconSets.some(item => item.prefix === data.prefix)) {
+                  setCurrentIconSets(currentIconSets.filter(item => item.prefix !== data.prefix));
                 } else {
-                  setCurrentIconSetIds([...currentIconSetIds, { id: data.id, name: data.name }]);
+                  setCurrentIconSets([...currentIconSets, { prefix: data.prefix, name: data.name }]);
                 }
               }}
               key={'ICONSETGALLERY' + palette + currentTags.join() + currentCategoryId + searchIconSetKw}
@@ -151,8 +151,8 @@ export const IconifyPopoverContent = ({ className }: IconifyPopoverContentProps)
               currentCategoryId={currentCategoryId}
               currentTags={currentTags}
               palette={palette}
-              currentIconSetIds={currentIconSetIds.map(item => item.id)}
-              key={'ICONSEARCH' + searchKw + palette + currentTags.join() + currentCategoryId + `${currentIconSetIds.length}`}
+              currentIconSets={currentIconSets.map(item => item.prefix)}
+              key={'ICONSEARCH' + searchKw + palette + currentTags.join() + currentCategoryId + `${currentIconSets.length}`}
             />
           </>
         )}
@@ -162,7 +162,7 @@ export const IconifyPopoverContent = ({ className }: IconifyPopoverContentProps)
         {/* - 搜索图标 (agent辅助多个提示词模糊搜索，集合范围内搜索) */}
       </div>
 
-      {!!currentIconSetIds.length && (
+      {!!currentIconSets.length && (
         <div
           className={cn(
             'absolute top-0 left-full max-h-4/5 overflow-auto py-3',
@@ -172,17 +172,16 @@ export const IconifyPopoverContent = ({ className }: IconifyPopoverContentProps)
           style={{
             maskImage: 'linear-gradient(to bottom, transparent, black 16px, black calc(100% - 16px), transparent)',
           }}>
-          {currentIconSetIds.map(item => (
+          {currentIconSets.map(item => (
             <div
               className="relative flex gap-2 p-1 px-2 rounded bg-primary/80 backdrop-blur-sm text-background dark:text-foreground group"
-              key={item.id}>
+              key={item.prefix}>
               {item.name}
               <LucideX
                 className="absolute left-1 rounded text-xs size-4 cursor-pointer text-inherit group-hover:bg-primary hidden group-hover:block border shadow"
                 onClick={e => {
                   e.stopPropagation();
-                  const ids = currentIconSetIds.filter(a => a.name !== item.name);
-                  setCurrentIconSetIds(ids);
+                  setCurrentIconSets(currentIconSets.filter(a => a.prefix !== item.prefix));
                 }}
               />
             </div>

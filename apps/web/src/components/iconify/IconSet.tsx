@@ -7,15 +7,16 @@ type IconSetProps = {
   className?: string;
   palette?: boolean;
   kw?: string;
-  currentCategoryId?: number;
-  currentTags: number[];
-  currentIconSetIds: { id: number; name: string }[];
+  currentCategoryId?: string;
+  currentTags: string[];
+  currentIconSets: { prefix: string; name: string }[];
   onClick?: (data: TableItem) => void;
 };
 
-export const IconSetGallery = ({ className, palette, kw, currentCategoryId, currentTags, currentIconSetIds, onClick }: IconSetProps) => {
+export const IconSetGallery = ({ className, palette, kw, currentCategoryId, currentTags, currentIconSets, onClick }: IconSetProps) => {
   return (
     <TableFetchWaterfallGallery<TableItem>
+      keyField="prefix"
       className={cn('gap-2 grid-cols-1', className)}
       api={({ skip, take }) =>
         IconifyApi.iconSet.list.post({
@@ -27,7 +28,7 @@ export const IconSetGallery = ({ className, palette, kw, currentCategoryId, curr
           tags: currentTags,
         })
       }
-      render={data => <IconSetItem data={data} onClick={() => onClick?.(data)} current={!!currentIconSetIds.find(item => item.id === data.id)} />}
+      render={data => <IconSetItem data={data} onClick={() => onClick?.(data)} current={currentIconSets.some(item => item.prefix === data.prefix)} />}
     />
   );
 };
@@ -44,7 +45,7 @@ export const IconSetItem = ({ data, current, onClick }: IconSetItemProps) => {
   const samplesWrapperRef = useRef<HTMLDivElement>(null);
 
   const samples = useMemo(() => {
-    return (data.samples || []) as number[];
+    return data.samples;
   }, []);
 
   return (

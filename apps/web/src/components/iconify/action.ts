@@ -3,9 +3,9 @@ import { IconifyApi } from './api';
 import { Api } from '@/api';
 
 // 请求队列与缓存是纯逻辑状态，不进 valtio store，避免无谓的响应式追踪
-const pendingIDRequests: PendingItem<number, IconTableItem>[] = [];
+const pendingIDRequests: PendingItem<string, IconTableItem>[] = [];
 const pendingLocalRequests: PendingItem<string, LocalIconTableItem>[] = [];
-const cacheIDMap = new Map<number, IconTableItem>();
+const cacheIDMap = new Map<string, IconTableItem>();
 const cacheLocalIconMap = new Map<string, LocalIconTableItem>();
 
 /**
@@ -43,9 +43,9 @@ const flush = async <K, T>(pending: PendingItem<K, T>[], fetchMap: (keys: K[]) =
 };
 
 /** 服务端按 id in 查询，返回与入参按 id 对应 */
-const fetchIDMap = async (ids: number[]) => {
+const fetchIDMap = async (ids: string[]) => {
   const res = await IconifyApi.icon.getIcons.post({ icons: ids });
-  return new Map<number, IconTableItem>(res.map(item => [item.id, item]));
+  return new Map<string, IconTableItem>(res.map(item => [item.id, item]));
 };
 
 /** 服务端按 filePaths 顺序逐个处理，返回与入参按下标对应 */
@@ -63,7 +63,7 @@ const flushThrottled = throttle(
   { leading: true, trailing: true },
 );
 
-type FetchIconParam = { id: number } | { fileName: string };
+type FetchIconParam = { id: string } | { fileName: string };
 
 const getIconInfo = (param: FetchIconParam) => {
   return new Promise<IconTableItem | LocalIconTableItem | undefined>(resolve => {
