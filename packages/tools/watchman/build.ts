@@ -6,7 +6,7 @@ import type { InlineConfig } from 'tsdown';
 
 export const tsdownDefaultOptions: InlineConfig = {
   format: ['esm'],
-  dts: { tsgo: true },
+  dts: { generator: 'tsgo' },
   deps: { neverBundle: true },
   clean: false,
   logLevel: 'warn',
@@ -14,7 +14,7 @@ export const tsdownDefaultOptions: InlineConfig = {
 
 export const tsdownServerOptions: InlineConfig = {
   format: ['esm'],
-  dts: { emitDtsOnly: true, tsgo: true },
+  dts: { dtsOnly: true, generator: 'tsgo' },
   clean: false,
   logLevel: 'warn',
 };

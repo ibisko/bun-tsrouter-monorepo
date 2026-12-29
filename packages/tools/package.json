@@ -4,7 +4,8 @@
     "private": true,
     "type": "module",
     "exports": {
-        "./build": "./watchman/config.ts"
+        "./build": "./watchman/config.ts",
+        "./dev": "./watchman/devConfig.ts"
     },
     "dependencies": {
         "@packages/utils": "workspace:*"
