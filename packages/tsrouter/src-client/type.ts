@@ -3,7 +3,6 @@ import type { Func, IsPlainObject } from '@packages/utils/types';
 import type { Method } from '@/types';
 import { RestApiMethod } from '@packages/utils';
 import type { MaybePromise } from 'bun';
-import { type EventSourceMessage } from 'eventsource-parser';
 
 export type TsRouterOptions = {
   baseUrl: string;
@@ -78,4 +77,11 @@ type WsHandler<T> =
   T extends z.ZodObject ? (params: z.input<T>) => Promise<WebSocket>
                         : () => Promise<WebSocket>;
 
-type SseHandlerCallback = (onEvent: (data: EventSourceMessage) => void) => Promise<void>;
+/** sse 推来的一条消息。不从 eventsource-parser 引它的类型：下游生成声明时，具名引的第三方类型会让 sse 变成 any */
+export type SseMessage = {
+  event?: string;
+  id?: string;
+  data: string;
+};
+
+type SseHandlerCallback = (onEvent: (data: SseMessage) => void) => Promise<void>;

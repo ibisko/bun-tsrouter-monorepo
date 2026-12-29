@@ -1,5 +1,5 @@
-import { createParser, type EventSourceMessage } from 'eventsource-parser';
-import { MethodOptions, TsRouterClass } from '../type';
+import { createParser } from 'eventsource-parser';
+import { MethodOptions, TsRouterClass, type SseMessage } from '../type';
 import { warpperRefreshTokenCatch } from '../utils';
 import { baseFetch } from './baseFetch';
 
@@ -13,7 +13,7 @@ export const createSseMethod =
     const response = options.skipRefreshToken ? await fn() : await warpperRefreshTokenCatch(tsRouter, fn);
     if (!response.body) throw new Error('no body');
 
-    return async (onEvent: (data: EventSourceMessage) => void) => {
+    return async (onEvent: (data: SseMessage) => void) => {
       const parser = createParser({ onEvent });
       for await (const chunk of response.body!.pipeThrough(new TextDecoderStream())) {
         parser.feed(chunk);
