@@ -1,1 +1,0 @@
-- digitalapplied.com
