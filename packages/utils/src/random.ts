@@ -6,10 +6,11 @@ const presetChat = {
   Ab: 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ',
   AB: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ',
   Ab0: 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ01234567890',
+  hex: '0123456789abcdef',
 };
 
 type Options = {
-  type?: 'ab' | 'ab0' | 'Ab' | 'AB' | 'Ab0';
+  type?: 'ab' | 'ab0' | 'Ab' | 'AB' | 'Ab0' | 'hex';
   extendChar?: string;
 };
 
