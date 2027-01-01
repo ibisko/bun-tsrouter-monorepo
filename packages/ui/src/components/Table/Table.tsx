@@ -31,7 +31,7 @@ export const Table = <T extends Record<string, any> = any>({
   const lastIndex = (data?.length ?? 0) - 1;
 
   return (
-    <div className={cn('rounded overflow-auto', className)}>
+    <div className={cn('isolate rounded overflow-auto', className)}>
       {/* collapse 模式下单元格边框由 table 统一绘制，不会跟着 sticky 单元格移动，所以改用 separate + spacing-0 */}
       <table className={cn('border-separate border-spacing-0 text-center', fill && 'w-full')}>
         <thead>
