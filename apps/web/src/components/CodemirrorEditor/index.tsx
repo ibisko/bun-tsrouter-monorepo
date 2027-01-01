@@ -4,6 +4,7 @@ import { useSnapshot } from 'valtio';
 import { themeStore } from '@/stores/theme';
 import { vscodeDarkInit, vscodeLightInit } from '@uiw/codemirror-theme-vscode';
 import { useMemo, useState, type ComponentProps } from 'react';
+import { foldGutter } from '@codemirror/language';
 
 export type EditorProps = ComponentProps<typeof CodeMirror> & {
   className?: string;
@@ -15,16 +16,16 @@ export type EditorProps = ComponentProps<typeof CodeMirror> & {
   showLineNumbers?: boolean;
 };
 
-export const CodemirrorEditor = ({
-  className,
-  height = '100%',
-  extensions = [],
-  lineWrapping,
-  showLineNumbers = false,
-  readOnly = false,
-  editable = !readOnly,
-  ...props
-}: EditorProps) => {
+// 折叠栏的箭头。默认的 ⌄ 不在字体里，浏览器随便找个字体顶上，又小又低，所以换成 svg
+const foldArrows = foldGutter({
+  markerDOM: open => {
+    const span = document.createElement('span');
+    span.innerHTML = `<svg class="block size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${open ? 'm6 9 6 6 6-6' : 'm9 18 6-6-6-6'}"/></svg>`;
+    return span;
+  },
+});
+
+export const CodemirrorEditor = ({ className, height = '100%', extensions = [], lineWrapping, showLineNumbers = false, ...props }: EditorProps) => {
   const { isDark } = useSnapshot(themeStore);
   const [_lineWrapping, setLineWrapping] = useState(() => extensions.includes(EditorView.lineWrapping) || lineWrapping);
   const mergedExtensions = useMemo(() => {
@@ -39,7 +40,7 @@ export const CodemirrorEditor = ({
       },
     });
     const exts = extensions.filter(extension => extension !== EditorView.lineWrapping);
-    const result = [keyboardEvent, ...exts];
+    const result = [keyboardEvent, foldArrows, ...exts];
     if (_lineWrapping) result.push(EditorView.lineWrapping);
     return result;
   }, [extensions, _lineWrapping]);
@@ -47,16 +48,17 @@ export const CodemirrorEditor = ({
   return (
     <CodeMirror
       {...props}
-      className={cn('[&_.cm-scroller]:scrollbar-visible', className)}
+      className={cn(
+        '[&_.cm-gutters:not(:hover)_span]:opacity-0 [&_.cm-gutters_span]:transition-opacity',
+        '[&_.cm-foldGutter_.cm-gutterElement]:flex [&_.cm-foldGutter_.cm-gutterElement]:items-center',
+        '[&_.cm-scroller]:scrollbar-visible',
+        className,
+      )}
       height={height}
-      readOnly={readOnly}
-      // readOnly 只拦修改,编辑器仍可聚焦出光标;不可编辑才没有光标
-      editable={editable}
       basicSetup={{
         autocompletion: false,
         lineNumbers: showLineNumbers,
-        highlightActiveLine: !readOnly,
-        highlightActiveLineGutter: !readOnly,
+        foldGutter: false,
       }}
       extensions={mergedExtensions}
       theme={
