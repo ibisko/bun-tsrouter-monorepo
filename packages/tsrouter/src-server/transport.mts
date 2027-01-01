@@ -1,20 +1,23 @@
 import build from 'pino-abstract-transport';
 import SonicBoom from 'sonic-boom';
 import path from 'path';
-import { readdir, rename } from 'fs/promises';
+import { readdir, rename, unlink } from 'fs/promises';
 
 const MAX_FILE_SIZE = 200 * 1024 * 1024; // 200MB
+const COMPRESS_DAYS = 3;
 
 type Options = {
   dirPath?: string;
   /** 文件夹里日志文件总大小的上限（字节），到了就不再写文件 */
   maxDirSize?: number;
+  /** 归档的日志放满多少天才压缩 */
+  compressDays?: number;
 };
 
 export default async (options: Options) => {
   let sbh: SonicBoomHandle;
   if (options.dirPath) {
-    sbh = new SonicBoomHandle(options.dirPath, options.maxDirSize ?? Infinity);
+    sbh = new SonicBoomHandle(options.dirPath, options.maxDirSize ?? Infinity, options.compressDays ?? COMPRESS_DAYS);
     await sbh.create();
   }
 
@@ -34,14 +37,16 @@ export default async (options: Options) => {
 class SonicBoomHandle {
   private dirPath: string;
   private maxDirSize: number;
+  private compressDays: number;
   private sonicBoom?: SonicBoom;
   private todayEndTimestamp = getDayEndTimestamp();
   private fileSize = 0; // 当前 app.log 的字节数
   private archiveSize = 0; // 文件夹里已归档日志的总字节数，不含 app.log
 
-  constructor(dirPath: string, maxDirSize: number) {
+  constructor(dirPath: string, maxDirSize: number, compressDays: number) {
     this.dirPath = dirPath;
     this.maxDirSize = maxDirSize;
+    this.compressDays = compressDays;
   }
 
   async create() {
@@ -88,7 +93,8 @@ class SonicBoomHandle {
     return total;
   }
 
-  private async rotation() {
+  // 大小轮转出来的文件太大，立刻压缩；跨天轮转的只改名，放满 compressDays 天由 compressAged 压
+  private async rotation(compress: boolean) {
     if (this.fileSize === 0) {
       this.todayEndTimestamp = getDayEndTimestamp();
       return;
@@ -101,11 +107,34 @@ class SonicBoomHandle {
     await this.endFile();
     // 文件夹目录，匹配当天的文件名后缀
     const seq = await this.nextSeq(day);
-    await gzipFileStream(appLog, path.join(this.dirPath, `app.${day}.${seq}.log.gz`));
-    // app.log 清空内容
-    await Bun.file(appLog).write('');
+    if (compress) {
+      await gzipFileStream(appLog, path.join(this.dirPath, `app.${day}.${seq}.log.gz`));
+      // app.log 清空内容
+      await Bun.file(appLog).write('');
+    } else {
+      await rename(appLog, path.join(this.dirPath, `app.${day}.${seq}.log`));
+    }
     this.todayEndTimestamp = getDayEndTimestamp();
     await this.create();
+  }
+
+  // compressDays 天前及更早的 app.日期.序号.log 压成 .gz
+  private async compressAged() {
+    const date = new Date();
+    date.setDate(date.getDate() - this.compressDays);
+    const expired = formatDay(date.getTime());
+
+    const files = await readdir(this.dirPath);
+    for (const file of files) {
+      const match = /^app\.(\d{4}-\d{2}-\d{2})\.\d+\.log$/.exec(file);
+      if (!match || match[1] > expired) continue;
+
+      const filePath = path.join(this.dirPath, file);
+      await gzipFileStream(filePath, `${filePath}.gz`);
+      await unlink(filePath);
+    }
+    // 压缩后归档变小，重新统计
+    this.archiveSize = await this.scanArchiveSize();
   }
 
   // 匹配当天已有的轮转文件，序号接着往后排：001、002……
@@ -123,12 +152,14 @@ class SonicBoomHandle {
   }
 
   async write(item: any) {
+    // 跨天：先轮转，再压 compressDays 天前的旧日志。放在容量判断前面，满了要靠压缩腾空间
+    if (Date.now() > this.todayEndTimestamp) {
+      await this.rotation(false);
+      await this.compressAged();
+    }
+
     // 文件夹里的日志总量到了上限，不再写文件
     if (this.archiveSize + this.fileSize >= this.maxDirSize) return;
-
-    if (Date.now() > this.todayEndTimestamp) {
-      await this.rotation();
-    }
 
     let line;
     if (typeof item === 'string') {
@@ -152,7 +183,7 @@ class SonicBoomHandle {
     // 大小轮转：写完后文件大小 >= 200MB
     this.fileSize += Buffer.byteLength(line);
     if (this.fileSize >= MAX_FILE_SIZE) {
-      await this.rotation();
+      await this.rotation(true);
     }
   }
 

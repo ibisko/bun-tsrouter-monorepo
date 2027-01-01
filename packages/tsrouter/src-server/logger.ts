@@ -5,6 +5,8 @@ type LoggerOptions = {
   dirPath?: string;
   /** 文件夹里日志文件总大小的上限（字节），到了就不再写文件 */
   maxDirSize?: number;
+  /** 归档的日志放满多少天才压缩 */
+  compressDays?: number;
   /** 在控制台用 pino-pretty 打印 */
   pretty?: boolean;
 };
@@ -32,7 +34,7 @@ export function createLogger(options: LoggerOptions = {}): Logger {
   if (options.dirPath) {
     targets.push({
       target: './transport.mjs',
-      options: { dirPath: options.dirPath, maxDirSize: options.maxDirSize },
+      options: { dirPath: options.dirPath, maxDirSize: options.maxDirSize, compressDays: options.compressDays },
     });
   }
 

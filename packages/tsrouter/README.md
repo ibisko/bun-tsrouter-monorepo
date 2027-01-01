@@ -103,6 +103,6 @@ export const logLevel = procedure.get(levelSchema, ({ level }, { logger }) => {
 
 - 不用自己记的：每个请求进来记一条 info，出错记一条 error，`step` 是 middleware / validation / service / serviceAccident
 - 默认级别是 info，debug 不输出；改 `logger.level`
-- `app.log` 跨天或满 200 MB 归档成 `app.日期.序号.log.gz`
+- `app.log` 满 200 MB 归档成 `app.日期.序号.log.gz`；跨天归档成 `app.日期.序号.log`，放满 `compressDays` 天（默认 3）后在跨天时压成 `.log.gz`
 
 每种方法的完整写法看 `apps/server/src/services/tsRouterTest/`，测试在旁边的 `*.test.ts`。web 里 tsrouter 的每个方法、`new TsRouter` 的各个参数、日志都有一页能点的例子，从 `/tsrouter-basic` 开始。
