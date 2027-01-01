@@ -22,7 +22,18 @@ export const fail = async ({ write }: SseServiceOptional) => {
   throw new Error('期望异常');
 };
 
+const intervalSchema = z.object({ interval: z.coerce.number().int().min(100).max(1e4) });
+
+/** 每隔 interval 毫秒推一条，一直推到 client 断开 */
+export const keepCounting = procedure.sse(intervalSchema, async ({ interval }, { write, signal }) => {
+  for (let count = 0; !signal.aborted; count++) {
+    await write({ count });
+    await sleep(interval);
+  }
+});
+
 export const sseRouter = {
   counter,
   fail: procedure.sse(fail),
+  keepCounting,
 };

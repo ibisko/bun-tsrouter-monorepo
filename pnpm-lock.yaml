@@ -299,9 +299,16 @@ importers:
       pino-pretty:
         specifier: ^13.2.0
         version: 13.2.0
+      react:
+        specifier: ^19.2.4
+        version: 19.3.1
       sonic-boom:
         specifier: ^5.0.2
         version: 5.0.2
+    devDependencies:
+      '@types/react':
+        specifier: ^19.2.14
+        version: 19.3.4
 
   packages/ui:
     dependencies:

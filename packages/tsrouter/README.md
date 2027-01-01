@@ -73,6 +73,20 @@ await Api.demo.rest.echoParams.get({ id: 1, name: 'a' });
 
 - 除了 ws，都能在最后一个参数传 `{ query, headers, signal, timeout, skipRefreshToken }`
 
+## 在组件里用 sse
+
+`useSse` 把调用绑在组件上，组件卸载时自动断开：
+
+```ts
+import { useSse } from '@packages/tsrouter/client';
+
+const { listen, close } = useSse(Api.test.tsRouter.sse.counter.sse);
+await listen({ startCount: 0, name: 'tsrouter' }, event => console.log(JSON.parse(event.data)));
+```
+
+- 同时只有一条连接，再 `listen` 会先关掉上一条；`close()` 可以提前断开
+- 服务端推完、被 `close()`、组件卸载，`listen` 都正常返回；其余错误照常抛
+
 ## 错误
 
 - service 里抛 `ServiceError({ message, status?, data? })`，`status` 默认 400；参数校验不过也是 400，其余异常返回 500

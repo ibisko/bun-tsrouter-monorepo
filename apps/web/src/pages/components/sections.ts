@@ -92,7 +92,7 @@ export const sectionGroups: SectionGroup[] = [
         id: 'tsrouter-sse',
         title: 'sse',
         description:
-          '服务端推送：后端用 write 一条条发，前端拿到一个监听函数，每来一条回调一次。参数的类型同样从后端来；event.data 是字符串，要自己 parse。需要后端在跑。',
+          '服务端推送：后端用 write 一条条发，前端拿到一个监听函数，每来一条回调一次。参数的类型同样从后端来；event.data 是字符串，要自己 parse。在组件里用 useSse，组件卸载时自动断开。需要后端在跑。',
         Demo: TsRouterSseDemo,
       },
       {
