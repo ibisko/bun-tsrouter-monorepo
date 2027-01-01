@@ -23,7 +23,6 @@
     "@packages/tsrouter": "workspace:*",
     "@packages/utils": "workspace:*",
     "croner": "^10.0.1",
-    "date-fns": "^4.1.0",
     "got": "^14.6.6",
     "jsonwebtoken": "^9.0.3",
     "jwt-decode": "^4.0.0",

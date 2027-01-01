@@ -8,7 +8,11 @@
         "./dev": "./watchman/devConfig.ts"
     },
     "dependencies": {
-        "@packages/utils": "workspace:*"
+        "@packages/utils": "workspace:*",
+        "chalk": "^6.0.1",
+        "fb-watchman": "^2.0.4"
     },
-    "devDependencies": {}
+    "devDependencies": {
+        "@types/fb-watchman": "^2.0.6"
+    }
 }
